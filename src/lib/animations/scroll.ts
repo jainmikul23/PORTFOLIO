@@ -3,6 +3,7 @@ import { gsap, ScrollTrigger, initGSAP } from "./gsap";
 import { prefersReducedMotion } from "./config";
 
 let lenisInstance: Lenis | null = null;
+let tickerHandler: ((time: number) => void) | null = null;
 let clickHandler: ((e: MouseEvent) => void) | null = null;
 
 export function initSmoothScroll(): Lenis | null {
@@ -34,6 +35,7 @@ export function initSmoothScroll(): Lenis | null {
     lenis.raf(time * 1000);
   };
 
+  tickerHandler = tickerCallback;
   gsap.ticker.add(tickerCallback);
   // Crucial: Set lagSmoothing to 0 to prevent GSAP and Lenis from fighting over frame timing
   gsap.ticker.lagSmoothing(0);
@@ -62,6 +64,10 @@ export function getLenis(): Lenis | null {
 }
 
 export function destroySmoothScroll(): void {
+  if (tickerHandler) {
+    gsap.ticker.remove(tickerHandler);
+    tickerHandler = null;
+  }
   if (clickHandler) {
     document.removeEventListener("click", clickHandler);
     clickHandler = null;

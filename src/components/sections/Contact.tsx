@@ -100,7 +100,7 @@ export const Contact: React.FC = () => {
     <section id="contact" className={styles.contactSection} aria-label="Contact Mikul Jain">
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
-          <span className="label-caps">Chapter 06 &bull; Direct Contact</span>
+          <span className="label-caps">GET IN TOUCH</span>
           <h2 className={styles.sectionTitle}>
             Let&apos;s build something{" "}
             <span className={styles.accentText}>exceptional together.</span>
@@ -185,7 +185,7 @@ export const Contact: React.FC = () => {
 
               <div className={styles.privacyNotice}>
                 <ShieldCheck size={16} className={styles.shieldIcon} />
-                <span>Verified response within 24 hours &bull; Strict privacy</span>
+                <span>Open to internships, roles, and thoughtful collaborations</span>
               </div>
             </div>
           </div>
@@ -305,7 +305,7 @@ export const Contact: React.FC = () => {
                           href={getGmailComposeUrl()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ color: "#ff633d", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                          style={{ color: "var(--accent-primary)", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
                         >
                           Open in Gmail directly <ExternalLink size={13} />
                         </a>

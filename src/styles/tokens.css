@@ -1,6 +1,6 @@
 :root,
 [data-theme="dark"] {
-  /* Surfaces - Clean Cinematic Dark (Matching White & Orange) */
+  /* Surfaces - Clean Cinematic Dark (Graphite & Silver) */
   --bg-primary: #090a0e;
   --bg-secondary: #141720;
   --bg-card: #1b1e28;
@@ -11,25 +11,25 @@
   --bg-section-secondary: rgba(20, 23, 32, 0.85);
   --bg-overlay-badge: rgba(9, 10, 14, 0.9);
   --bg-channel-btn: rgba(243, 240, 233, 0.04);
-  --bg-channel-btn-hover: rgba(255, 99, 61, 0.12);
+  --bg-channel-btn-hover: rgba(180, 207, 221, 0.12);
 
   /* Typography Colors */
   --text-main: #f3f0e9;       /* Ivory / Clean White */
   --text-muted: #b8bac3;      /* Crisp Legible Grey */
   --text-dim: #9aa0ae;        /* AA Accessible Subdued */
 
-  /* Accents - Cinematic Warm Orange & White */
-  --accent-primary: #ff633d;  /* Cinematic Orange */
-  --accent-glow: rgba(255, 99, 61, 0.28);
-  --accent-secondary: #ff9066; /* Warm Accent Light */
-  --accent-secondary-glow: rgba(255, 144, 102, 0.2);
+  /* Accents - Silver & Ice Blue */
+  --accent-primary: #b4cfdd;  /* Ice Blue */
+  --accent-glow: rgba(180, 207, 221, 0.28);
+  --accent-secondary: #d5e2e8; /* Silver Highlight */
+  --accent-secondary-glow: rgba(213, 226, 232, 0.2);
   --accent-success: #7fb7a4;
 
   /* Strokes & Glass */
   --stroke: rgba(243, 240, 233, 0.1);
   --stroke-hi: rgba(243, 240, 233, 0.22);
-  --stroke-accent: rgba(255, 99, 61, 0.4);
-  --stroke-secondary: rgba(255, 144, 102, 0.35);
+  --stroke-accent: rgba(180, 207, 221, 0.4);
+  --stroke-secondary: rgba(213, 226, 232, 0.35);
 
   --glass: rgba(27, 30, 40, 0.7);
   --glass-hi: rgba(27, 30, 40, 0.88);
@@ -58,7 +58,7 @@
   /* Shadows */
   --shadow-glass: 0 1px 0 rgba(255, 255, 255, 0.15) inset, 0 20px 50px -15px rgba(0, 0, 0, 0.7);
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.1) inset, 0 15px 35px -10px rgba(0, 0, 0, 0.6);
-  --shadow-accent: 0 0 28px rgba(255, 99, 61, 0.35);
+  --shadow-accent: 0 0 28px rgba(180, 207, 221, 0.35);
 
   /* Animations */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -88,17 +88,17 @@
   --text-dim: #555b68;
 
   /* Vibrant Accents */
-  --accent-primary: #E64C24;
-  --accent-glow: rgba(230, 76, 36, 0.2);
-  --accent-secondary: #FF7A45;
-  --accent-secondary-glow: rgba(255, 122, 69, 0.16);
+  --accent-primary: #35586d;
+  --accent-glow: rgba(53, 88, 109, 0.2);
+  --accent-secondary: #4c7084;
+  --accent-secondary-glow: rgba(76, 112, 132, 0.16);
   --accent-success: #1B7A5C;
 
   /* Clean Borders & Shadows */
   --stroke: rgba(18, 20, 24, 0.08);
   --stroke-hi: rgba(18, 20, 24, 0.18);
-  --stroke-accent: rgba(230, 76, 36, 0.45);
-  --stroke-secondary: rgba(255, 122, 69, 0.35);
+  --stroke-accent: rgba(53, 88, 109, 0.45);
+  --stroke-secondary: rgba(76, 112, 132, 0.35);
 
   --glass: rgba(255, 255, 255, 0.9);
   --glass-hi: rgba(255, 255, 255, 0.98);
@@ -106,5 +106,5 @@
 
   --shadow-glass: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-card: 0 4px 24px -4px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
-  --shadow-accent: 0 8px 24px rgba(230, 76, 36, 0.2);
+  --shadow-accent: 0 8px 24px rgba(53, 88, 109, 0.2);
 }

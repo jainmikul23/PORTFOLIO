@@ -1,53 +1,25 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Scroll-Controlled Cinematic 3D Experience", () => {
-  test("mounts the canvas and responds to bidirectional scroll", async ({ page }) => {
-    await page.goto("http://localhost:3000", { waitUntil: "networkidle" });
-
-    // 1. Verify Master Title & Branding
-    const masterTitle = page.locator("h1", { hasText: "MIKUL JAIN" });
-    await expect(masterTitle).toBeVisible();
-
-    const headline = page.locator("text=DESIGNING THE FUTURE.");
-    await expect(headline).toBeVisible();
-
-    // 2. Verify Canvas element exists
-    const canvas = page.locator("canvas").first();
-    await expect(canvas).toBeVisible();
-
-    // 3. Scroll Down: check that HUD telemetry updates and Stage 2 / 3 appear
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));
-    await page.waitForTimeout(600);
-
-    // Stage 2 or 3 should become visible
-    const telemetry = page.locator("text=CORE ARCHITECTURE").or(page.locator("text=Turning Complex Architecture"));
-    await expect(telemetry.first()).toBeVisible();
-
-    // 4. Scroll Further Down: Stage 3 (Portrait & Credentials)
-    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 2.8));
-    await page.waitForTimeout(600);
-
-    const cgpa = page.locator("text=8.22 CGPA");
-    await expect(cgpa.first()).toBeVisible();
-
-    // 5. Scroll Reverse (UP): smoothly restores earlier stages
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(600);
-
-    await expect(masterTitle).toBeVisible();
-  });
-
-  test("runs responsive on mobile viewports", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto("http://localhost:3000", { waitUntil: "networkidle" });
-
-    const masterTitle = page.locator("h1", { hasText: "MIKUL JAIN" });
-    await expect(masterTitle).toBeVisible();
-
-    // Check no horizontal scroll overflow
-    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-    const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-  });
+test("replaces the car sequence with a live sculpture and working project links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Built with logic.Made to feel.",
+  );
+  await expect(page.locator("#hero canvas")).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.getByRole("link", { name: "Explore my work", exact: true }).click();
+  await expect(page.locator("#projects")).toBeInViewport();
+  await page.getByRole("link", { name: "Explore HealthDost", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects\/healthdost/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("HealthDost");
 });
 
+test("keeps content and navigation available with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Let’s talk", exact: true }).click();
+  await expect(page.getByLabel("Your Name", { exact: true })).toBeInViewport();
+});

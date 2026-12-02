@@ -1,44 +1,78 @@
 .loadingContainer {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  z-index: 99999;
+  inset: 0;
+  z-index: 9998;
+  background: #11171c;
+  color: #e5edf1;
+  padding: 45px 6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  visibility: hidden;
   pointer-events: none;
-  background: transparent;
-  overflow: hidden;
-  transition: opacity 0.4s var(--ease-out);
 }
-
-.fadeOut {
-  opacity: 0;
+.top,
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #9eadb8;
 }
-
+.center {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.center p {
+  font-size: clamp(40px, 6vw, 90px);
+  line-height: 1.12;
+  letter-spacing: -3px;
+  font-weight: 400;
+}
+.center > span {
+  font-size: clamp(70px, 14vw, 200px);
+  font-weight: 300;
+  letter-spacing: -8px;
+  font-variant-numeric: tabular-nums;
+  color: #9db3c0;
+  line-height: 0.8;
+}
 .loadingBar {
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 0;
-  height: 100%;
-  width: 50%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--accent-primary) 50%,
-    var(--accent-secondary) 100%
-  );
-  box-shadow: 0 0 12px var(--accent-primary);
-  animation: sweepBar 1.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  height: 2px;
+  width: 100%;
+  background: #c6dce8;
+  transform: scaleX(0);
+  transform-origin: left;
 }
-
-@keyframes sweepBar {
-  0% {
-    transform: translateX(-100%);
+@media (max-width: 640px) {
+  .loadingContainer {
+    padding-block: 30px;
   }
-  50% {
-    transform: translateX(100%);
+  .top,
+  .bottom {
+    font-size: 8px;
+    letter-spacing: 1px;
   }
-  100% {
-    transform: translateX(300%);
+  .center {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 65px;
+  }
+  .center p {
+    letter-spacing: -2px;
+  }
+  .center > span {
+    align-self: flex-end;
+    letter-spacing: -5px;
+    font-size: 100px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingContainer {
+    display: none;
   }
 }

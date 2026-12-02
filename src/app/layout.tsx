@@ -24,7 +24,7 @@ const playfair = Playfair_Display({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F5",
+  themeColor: "#0c1013",
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
@@ -136,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       className={`${inter.variable} ${spaceGrotesk.variable} ${playfair.variable}`}
       suppressHydrationWarning
     >
@@ -144,7 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Anti-FOUC Theme Initialization (defaults to light mode) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem("portfolio-theme");var t=(s==="dark"||s==="light")?s:"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})()`,
+            __html: `(function(){try{var s=localStorage.getItem("portfolio-theme");var t=(s==="dark"||s==="light")?s:"dark";document.documentElement.setAttribute("data-theme",t);}catch(e){}})()`,
           }}
         />
 
@@ -152,15 +152,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta
           name="google-site-verification"
           content="Pg12xxCwxKSdyMJoogu5Qs1qPjNXdlERCoBC2VJlAcw"
-        />
-
-        {/* Preload critical hero frame for instantaneous first frame paint */}
-        <link
-          rel="preload"
-          as="image"
-          href="/frames/frame_001.webp"
-          type="image/webp"
-          fetchPriority="high"
         />
 
         {/* AI Agent & LLM Ingestion Standards */}
