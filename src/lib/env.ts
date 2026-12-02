@@ -6,7 +6,7 @@ const envSchema = z.object({
   CONTACT_EMAIL: z
     .string()
     .email("CONTACT_EMAIL must be a valid recipient email")
-    .default("mikul.jain.placeholder@example.com"),
+    .default("mikuljain09@gmail.com"),
   NEXT_PUBLIC_SITE_URL: z.string().url().default("http://localhost:3000"),
   UPSTASH_REDIS_REST_URL: z.string().url().optional().or(z.literal("")),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional().or(z.literal("")),

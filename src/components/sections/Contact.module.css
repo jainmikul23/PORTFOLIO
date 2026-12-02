@@ -230,7 +230,7 @@
 }
 
 .submitBtn:hover {
-  background: #1948ad;
+  background: #0b2d2e;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px var(--accent-glow);
 }
@@ -262,6 +262,18 @@
   justify-content: center;
   font-size: 1.75rem;
   font-weight: bold;
+}
+
+.draftCircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(194, 109, 63, 0.14);
+  border: 2px solid var(--accent-secondary, #c26d3f);
+  color: var(--accent-secondary, #c26d3f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .successTitle {

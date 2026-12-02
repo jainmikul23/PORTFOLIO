@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Mail,
   ShieldCheck,
-  ExternalLink,
   RefreshCw,
   ArrowRight,
 } from "lucide-react";
@@ -93,9 +92,6 @@ export const Contact: React.FC = () => {
         setDeliveryMethod("resend");
       } else {
         setDeliveryMethod("client_compose");
-        // Trigger mail client draft directly
-        const mailto = getMailtoUrl();
-        window.location.href = mailto;
       }
 
       setStatus("success");
@@ -227,16 +223,26 @@ export const Contact: React.FC = () => {
             <div className={styles.formCard}>
               {status === "success" ? (
                 <div className={styles.successState}>
-                  <div className={styles.successCircle}>
-                    <CheckCircle2 size={28} aria-hidden="true" />
+                  <div
+                    className={
+                      deliveryMethod === "resend" ? styles.successCircle : styles.draftCircle
+                    }
+                  >
+                    {deliveryMethod === "resend" ? (
+                      <CheckCircle2 size={28} aria-hidden="true" />
+                    ) : (
+                      <Mail size={26} aria-hidden="true" />
+                    )}
                   </div>
                   <h4 className={styles.successTitle}>
-                    {deliveryMethod === "resend" ? "Message Delivered!" : "Email Draft Ready"}
+                    {deliveryMethod === "resend"
+                      ? "Message Delivered!"
+                      : "One Step Left — Send in Gmail"}
                   </h4>
                   <p className={styles.successMessage}>
                     {deliveryMethod === "resend"
                       ? `Thank you for reaching out! Your message was delivered directly to Mikul's inbox (${profile.links.email}). You will receive a response within 24 hours.`
-                      : `Your message to ${profile.links.email} is prepared. Click below to review and send in your preferred email client:`}
+                      : `Your message is drafted and ready, but automatic server delivery isn't active yet. Click Open in Gmail Web below to send it straight to ${profile.links.email}:`}
                   </p>
 
                   <div className={styles.successActions}>
@@ -246,7 +252,7 @@ export const Contact: React.FC = () => {
                       rel="noopener noreferrer"
                       className={styles.actionBtnPrimary}
                     >
-                      <ExternalLink size={16} />
+                      <GmailIcon size={16} aria-hidden="true" />
                       <span>Open in Gmail Web</span>
                     </a>
 
@@ -294,6 +300,7 @@ export const Contact: React.FC = () => {
                       id="name"
                       type="text"
                       required
+                      minLength={2}
                       placeholder="Alex Turner"
                       className={styles.inputField}
                       value={formData.name}
@@ -323,6 +330,7 @@ export const Contact: React.FC = () => {
                     <textarea
                       id="message"
                       required
+                      minLength={10}
                       rows={5}
                       placeholder="Discussing an engineering opportunity, systems architecture, or project collaboration..."
                       className={styles.textareaField}
@@ -341,7 +349,7 @@ export const Contact: React.FC = () => {
                           rel="noopener noreferrer"
                           style={{ color: "var(--accent-primary)", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
                         >
-                          Open in Gmail directly <ExternalLink size={13} />
+                          Open in Gmail directly <GmailIcon size={14} aria-hidden="true" />
                         </a>
                       </div>
                     </div>
