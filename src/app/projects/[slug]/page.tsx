@@ -6,6 +6,8 @@ import { profile } from "@/content/profile";
 import { Glass } from "@/components/ui/Glass";
 import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
+import { RelayBrandIcon } from "@/components/ui/BrandIcons";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 interface CaseStudyPageProps {
   params: Promise<{
@@ -51,6 +53,7 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
         {/* Hero Header */}
         <header className={styles.header}>
           <div className={styles.badges}>
+            {slug === "relay-workspace" && <RelayBrandIcon size={24} />}
             {project.flagship && (
               <Chip variant="brass" dot size="sm">
                 Flagship Architecture
@@ -272,7 +275,7 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
           <div className={styles.highlightsGrid}>
             {project.highlights.map((highlight, idx) => (
               <Glass key={idx} variant="panel" className={styles.highlightCard}>
-                <span className={styles.checkIcon}>✓</span>
+                <CheckCircle2 size={18} className={styles.checkIcon} aria-hidden="true" />
                 <p className={styles.highlightText}>{highlight}</p>
               </Glass>
             ))}
@@ -283,7 +286,8 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
         <div className={styles.footerActions}>
           {project.links?.live && project.links.live.startsWith("http") && (
             <Button href={project.links.live} external variant="primary" size="lg">
-              Launch Live Workspace &nearr;
+              <span>Launch Live Workspace</span>
+              <ArrowUpRight size={17} aria-hidden="true" />
             </Button>
           )}
           <Button
@@ -291,10 +295,12 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
             variant={project.links?.live?.startsWith("http") ? "outline" : "primary"}
             size="lg"
           >
-            &larr; Back to All Systems
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to All Systems</span>
           </Button>
           <Button href="/#contact" variant="ghost" size="lg">
-            Discuss this Architecture
+            <span>Discuss this Architecture</span>
+            <ArrowRight size={16} aria-hidden="true" />
           </Button>
         </div>
       </div>

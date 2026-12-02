@@ -6,14 +6,27 @@ import styles from "./Journey.module.css";
 import { profile } from "@/content/profile";
 import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
 import { haptic } from "@/lib/haptics";
-import { GraduationCap, Users, Sparkles, Calendar, Award, ExternalLink } from "lucide-react";
+import {
+  GraduationCap,
+  Users,
+  Sparkles,
+  Calendar,
+  Award,
+  ExternalLink,
+  Briefcase,
+} from "lucide-react";
+import { LinkedInIcon, RelayBrandIcon } from "@/components/ui/BrandIcons";
 
 const getCategoryIcon = (category: string) => {
+  if (category.includes("Internship"))
+    return <Briefcase size={20} className={styles.headerIcon} aria-hidden="true" />;
   if (category.includes("Academic"))
-    return <GraduationCap size={20} className={styles.headerIcon} />;
-  if (category.includes("Hackathon")) return <Award size={20} className={styles.headerIcon} />;
-  if (category.includes("Collaborative")) return <Users size={20} className={styles.headerIcon} />;
-  return <Sparkles size={20} className={styles.headerIcon} />;
+    return <GraduationCap size={20} className={styles.headerIcon} aria-hidden="true" />;
+  if (category.includes("Hackathon"))
+    return <Award size={20} className={styles.headerIcon} aria-hidden="true" />;
+  if (category.includes("Collaborative"))
+    return <Users size={20} className={styles.headerIcon} aria-hidden="true" />;
+  return <Sparkles size={20} className={styles.headerIcon} aria-hidden="true" />;
 };
 
 export const Journey: React.FC = () => {
@@ -165,12 +178,17 @@ export const Journey: React.FC = () => {
                             : `Open live link for ${item.title}`
                         }
                       >
+                        {item.link.includes("linkedin.com") ? (
+                          <LinkedInIcon size={14} />
+                        ) : (
+                          <RelayBrandIcon size={15} />
+                        )}
                         <span>
                           {item.link.includes("linkedin.com")
                             ? "View LinkedIn Post"
                             : "Open Relay Workspace"}
                         </span>
-                        <ExternalLink size={13} />
+                        <ExternalLink size={13} aria-hidden="true" />
                       </a>
                     </div>
                   )}

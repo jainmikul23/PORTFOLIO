@@ -7,6 +7,20 @@ import Link from "next/link";
 import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
 import { haptic } from "@/lib/haptics";
 import { profile } from "@/content/profile";
+import {
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  Clock,
+  HeartPulse,
+  MapPin,
+  Orbit,
+  Pause,
+  Play,
+  Plus,
+  ShieldCheck,
+} from "lucide-react";
+import { GitHubIcon, LinkedInIcon, RelayBrandIcon } from "@/components/ui/BrandIcons";
 import { Contact } from "./Contact";
 import { Journey } from "./Journey";
 import styles from "./Portfolio.module.css";
@@ -310,7 +324,8 @@ export function Portfolio() {
                 href="#projects"
                 onClick={() => haptic.impact()}
               >
-                Explore my work
+                <span>Explore my work</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
               <a
                 className={styles.quietLink}
@@ -333,9 +348,7 @@ export function Portfolio() {
             <OrbitCore paused={orbitPaused} onReady={() => setOrbitReady(true)} />
           </div>
           <div className={styles.objectCaption} data-entry>
-            <span className={styles.cross} aria-hidden="true">
-              +
-            </span>
+            <Orbit size={15} className={styles.cross} aria-hidden="true" />
             <span>
               GLASS ORBIT CORE
               <br />
@@ -349,7 +362,12 @@ export function Portfolio() {
                 setOrbitPaused((prev) => !prev);
               }}
             >
-              {orbitPaused ? "Resume" : "Pause"}
+              {orbitPaused ? (
+                <Play size={10} aria-hidden="true" />
+              ) : (
+                <Pause size={10} aria-hidden="true" />
+              )}
+              <span>{orbitPaused ? "Resume" : "Pause"}</span>
             </button>
           </div>
           <div className={styles.heroBottom} data-entry>
@@ -414,7 +432,10 @@ export function Portfolio() {
                       {isRelay ? (
                         <div className={styles.relayMock}>
                           <div className={styles.relayTop}>
-                            <span>relay</span>
+                            <span className={styles.relayBrandWrap}>
+                              <RelayBrandIcon size={20} />
+                              <span>Relay</span>
+                            </span>
                             <small>relay-workspace.parthnagar.dev</small>
                           </div>
                           <div className={styles.relayWindow}>
@@ -433,20 +454,25 @@ export function Portfolio() {
                       ) : project.slug === "healthdost" ? (
                         <div className={styles.healthMock}>
                           <span>
-                            healthdost<span>✳</span>
+                            healthdost
+                            <HeartPulse size={18} aria-hidden="true" />
                           </span>
                           <p>
                             Rural healthcare
                             <br />
                             assistance.
                           </p>
-                          <div className={styles.healthWave}>＋</div>
+                          <div className={styles.healthWave}>
+                            <Plus size={42} strokeWidth={2.2} aria-hidden="true" />
+                          </div>
                           <small>AI-ASSISTED HEALTHCARE</small>
                         </div>
                       ) : project.slug === "civic-issue-system" ? (
                         <div className={styles.civicMock}>
                           <div className={styles.mapGrid} />
-                          <span className={styles.mapPin}>+</span>
+                          <span className={styles.mapPin}>
+                            <MapPin size={18} strokeWidth={2.2} aria-hidden="true" />
+                          </span>
                           <div className={styles.mapTicket}>
                             <span>Community report</span>
                             <strong>
@@ -467,7 +493,10 @@ export function Portfolio() {
                           </strong>
                           <div>
                             <b>Question 08</b>
-                            <span>24:59</span>
+                            <span className={styles.examTimer}>
+                              <Clock size={11} aria-hidden="true" />
+                              24:59
+                            </span>
                           </div>
                           <i />
                           <i />
@@ -477,7 +506,10 @@ export function Portfolio() {
                         <div className={styles.bankMock}>
                           <span>BANKING MANAGEMENT</span>
                           <div className={styles.bankCard}>
-                            <span>MJ / BANKING</span>
+                            <span className={styles.bankCardTop}>
+                              <span>MJ / BANKING</span>
+                              <ShieldCheck size={16} aria-hidden="true" />
+                            </span>
                             <strong>Accounts &amp; transfers.</strong>
                             <small>ATOMIC TRANSACTIONS · PRECISE BY DESIGN</small>
                           </div>
@@ -491,7 +523,10 @@ export function Portfolio() {
                       <span>{meta.category}</span>
                       <h3>
                         {meta.name}
-                        <span>View project</span>
+                        <span className={styles.viewProjectLabel}>
+                          View project
+                          <ArrowUpRight size={14} aria-hidden="true" />
+                        </span>
                       </h3>
                       <p>{project.tagline}</p>
                       <div className={styles.tags}>
@@ -549,12 +584,14 @@ export function Portfolio() {
               </div>
             </div>
             <a
-              className={styles.quietLink}
+              className={`${styles.quietLink} ${styles.iconLink}`}
               href={profile.links.github}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Find me on GitHub
+              <GitHubIcon size={15} />
+              <span>Find me on GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
         </section>
@@ -567,9 +604,18 @@ export function Portfolio() {
         </a>
         <span>© {new Date().getFullYear()} Mikul Jain</span>
         <div>
-          <a href={profile.links.github}>GitHub</a>
-          <a href={profile.links.linkedin}>LinkedIn</a>
-          <a href="#hero">Back to top</a>
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className={styles.iconLink}>
+            <GitHubIcon size={14} />
+            <span>GitHub</span>
+          </a>
+          <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className={styles.iconLink}>
+            <LinkedInIcon size={14} />
+            <span>LinkedIn</span>
+          </a>
+          <a href="#hero" className={styles.iconLink}>
+            <span>Back to top</span>
+            <ArrowUp size={13} aria-hidden="true" />
+          </a>
         </div>
       </footer>
     </div>
