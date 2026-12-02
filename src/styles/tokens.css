@@ -109,28 +109,38 @@
   --shadow-accent: 0 8px 24px rgba(53, 88, 109, 0.2);
 }
 
-/* Shared seafoam palette, including project detail pages. */
+/* Shared Glass Orbit Core palette: ivory, sand, sage, teal, titanium & ink. */
 :root,
 [data-theme="light"],
 [data-theme="dark"] {
-  --bg-primary: #e4f0e7;
-  --bg-secondary: #cce4d7;
-  --bg-card: #f0f6ea;
-  --bg-card-hover: #d5e7bd;
-  --bg-section-primary: #e4f0e7;
-  --bg-section-secondary: #cce4d7;
-  --text-main: #143e36;
-  --text-muted: #43665c;
-  --text-dim: #43665c;
-  --accent-primary: #2157c9;
-  --accent-secondary: #347756;
-  --accent-success: #236346;
-  --accent-glow: rgba(33, 87, 201, 0.12);
-  --stroke: rgba(32, 92, 56, 0.16);
-  --stroke-hi: rgba(32, 92, 56, 0.25);
-  --glass: rgba(230, 243, 227, 0.75);
-  --glass-panel: rgba(230, 243, 227, 0.75);
-  --glass-hi: rgba(230, 243, 227, 0.9);
-  --shadow-card: 0 12px 40px -20px #1d5c3926;
-  --shadow-glass: inset 0 1px 0 #fff, 0 14px 30px #214b3520;
+  --bg-primary: #faf8f5;
+  --bg-secondary: #efeae0;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f1e8;
+  --bg-section-primary: #faf8f5;
+  --bg-section-secondary: #efeae0;
+  --bg-overlay-badge: rgba(250, 248, 245, 0.94);
+  --bg-channel-btn: rgba(20, 19, 15, 0.03);
+  --bg-channel-btn-hover: rgba(15, 61, 62, 0.08);
+  --text-main: #14130f;
+  --text-muted: #4a473e;
+  --text-dim: #5e5a4f;
+  --accent-primary: #0f3d3e;
+  --accent-secondary: #4e6e5d;
+  --accent-success: #0f3d3e;
+  --accent-glow: rgba(15, 61, 62, 0.14);
+  --stroke: rgba(20, 19, 15, 0.11);
+  --stroke-hi: rgba(20, 19, 15, 0.22);
+  --stroke-accent: rgba(15, 61, 62, 0.35);
+  --glass: rgba(250, 248, 245, 0.78);
+  --glass-panel: rgba(250, 248, 245, 0.88);
+  --glass-hi: rgba(255, 255, 255, 0.94);
+  --shadow-card: 0 14px 40px -20px rgba(20, 19, 15, 0.14);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 30px rgba(20, 19, 15, 0.08);
+  --ink-950: var(--bg-primary);
+  --bone: var(--text-main);
+  --stone: var(--text-muted);
+  --brass: var(--accent-primary);
+  --brass-glow: var(--accent-glow);
+  --font-serif: var(--font-editorial);
 }

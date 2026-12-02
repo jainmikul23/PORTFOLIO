@@ -1,15 +1,21 @@
 import { test, expect } from "@playwright/test";
 
-test("shows a personal photo without video or 3D and keeps project links working", async ({
+test("renders Glass Orbit Core 3D hero, keeps portrait and project links working", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Mikul JainFull stack developer",
   );
-  await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.getByRole("img", { name: "Mikul Jain outdoors by the water" })).toBeVisible();
+  await expect(page.locator("#hero canvas")).toHaveCount(1);
   await expect(page.locator("video")).toHaveCount(0);
+
+  const pauseBtn = page.getByRole("button", { name: "Pause", exact: true });
+  await expect(pauseBtn).toBeVisible();
+  await pauseBtn.click();
+  await expect(page.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
+
+  await expect(page.getByRole("img", { name: "Mikul Jain outdoors by the water" })).toBeAttached();
   await page.getByRole("link", { name: "Explore my work", exact: true }).click();
   await expect(page.locator("#projects")).toBeInViewport();
   await page.getByRole("link", { name: "Explore HealthDost", exact: true }).click();

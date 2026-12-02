@@ -1,13 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap, initGSAP } from "@/lib/animations/gsap";
+import { haptic } from "@/lib/haptics";
 import { profile } from "@/content/profile";
 import { Contact } from "./Contact";
 import { Journey } from "./Journey";
 import styles from "./Portfolio.module.css";
+
+const OrbitCore = dynamic(() => import("@/components/three/OrbitCore"), { ssr: false });
 
 const names = ["HealthDost", "Civic Issue System", "Online Examination", "Banking Management"];
 const categories = [
@@ -19,6 +23,8 @@ const categories = [
 
 export function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
+  const [orbitPaused, setOrbitPaused] = useState(false);
+  const [orbitReady, setOrbitReady] = useState(false);
   useEffect(() => {
     initGSAP();
     const media = gsap.matchMedia();
@@ -116,29 +122,52 @@ export function Portfolio() {
               Next.js, Python, and MySQL.
             </p>
             <div className={styles.heroActions} data-entry>
-              <a className={styles.primaryButton} href="#projects">
+              <a
+                className={styles.primaryButton}
+                href="#projects"
+                onClick={() => haptic.impact()}
+              >
                 Explore my work
               </a>
-              <a className={styles.quietLink} href="#about">
+              <a
+                className={styles.quietLink}
+                href="#about"
+                onClick={() => haptic.selection()}
+              >
                 A little about me
               </a>
             </div>
           </div>
-          <div className={styles.heroPortrait} data-entry>
-            <div className={styles.photoFrame}>
-              <Image
-                src="/mikul-jain.jpg"
-                alt="Mikul Jain outdoors by the water"
-                width={1024}
-                height={1014}
-                priority
-                sizes="(max-width: 640px) 85vw, 36vw"
-              />
-            </div>
-            <div className={styles.photoNote}>
-              <strong>Mikul Jain</strong>
-              <span>Indore, Madhya Pradesh</span>
-            </div>
+          <div
+            className={styles.orbitStage}
+            role="img"
+            aria-label="Interactive 3D Glass Orbit Core representing distributed systems architecture"
+          >
+            <div
+              className={`${styles.orbitFallback} ${orbitReady ? styles.orbitFallbackHidden : ""}`}
+              aria-hidden="true"
+            />
+            <OrbitCore paused={orbitPaused} onReady={() => setOrbitReady(true)} />
+          </div>
+          <div className={styles.objectCaption} data-entry>
+            <span className={styles.cross} aria-hidden="true">
+              +
+            </span>
+            <span>
+              GLASS ORBIT CORE
+              <br />
+              <small>Distributed systems in motion</small>
+            </span>
+            <button
+              type="button"
+              className={styles.orbitPauseBtn}
+              onClick={() => {
+                haptic.selection();
+                setOrbitPaused((prev) => !prev);
+              }}
+            >
+              {orbitPaused ? "Resume" : "Pause"}
+            </button>
           </div>
           <div className={styles.heroBottom} data-entry>
             <span>
@@ -262,12 +291,14 @@ export function Portfolio() {
         <section id="about" className={styles.about}>
           <div className={styles.portrait} data-reveal>
             <Image
-              src="/images/mikul-hackathon-award.jpg"
-              alt="Mikul Jain receiving the HackDay second-place award at AITR"
+              src="/mikul-jain.jpg"
+              alt="Mikul Jain outdoors by the water"
               width={1024}
               height={1014}
+              loading="lazy"
+              sizes="(max-width: 640px) 88vw, 38vw"
             />
-            <span>HACKDAY · 2ND POSITION</span>
+            <span>MIKUL JAIN · INDORE, INDIA</span>
           </div>
           <div className={styles.aboutCopy} data-reveal>
             <p className={styles.eyebrow}>ABOUT ME</p>
