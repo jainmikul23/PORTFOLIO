@@ -133,7 +133,7 @@ export const JsonLd: React.FC = () => {
                 "Online workspace for Monaco code editing, live website previews, stateful Python/Jupyter notebooks, and CSV data analysis.",
               applicationCategory: "DeveloperApplication",
               operatingSystem: "Web",
-              url: "https://www.realy-workspace.tech/",
+              url: "https://relay-workspace.parthnagar.dev/",
               author: { "@id": `${siteUrl}/#person` },
             },
           },

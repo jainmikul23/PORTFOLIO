@@ -71,16 +71,16 @@ export const rawProfile = {
       problem:
         "Setting up local Python kernels, CSV exploration scripts, and HTML preview servers creates unnecessary friction when reviewing code, running notebooks, or demonstrating prototypes quickly.",
       solution:
-        "Built Relay Workspace (realy-workspace.tech), a zero-setup browser IDE combining Monaco-style code editing, local file/folder tree ingestion, side-by-side HTML live previews, stateful .ipynb Python notebook execution, and interactive CSV analytics.",
+        "Built Relay Workspace (relay-workspace.parthnagar.dev), a zero-setup browser IDE combining Monaco-style code editing, local file/folder tree ingestion, side-by-side HTML live previews, stateful .ipynb Python notebook execution, and interactive CSV analytics.",
       myContribution:
         "Built and shipped the web workspace architecture across the Code Editor (#editor) and Data Analysis (#analysis) modes, implementing in-browser Python notebook execution with session state persistence across cells, live HTML site previews, and interactive CSV visualization.",
       flagship: true,
       stack: ["React", "TypeScript", "Monaco Editor", "Python Notebooks", "CSV Analytics", "Vite"],
       role: "Creator & Full Stack Lead • Cleared Quantnexaai × GoG Round 1",
       impact:
-        "Selected in Round 1 for the Quantnexaai × GoG Internship program; live in production at realy-workspace.tech.",
+        "Selected in Round 1 for the Quantnexaai × GoG Internship program; live in production at relay-workspace.parthnagar.dev.",
       links: {
-        live: "https://www.realy-workspace.tech/",
+        live: "https://relay-workspace.parthnagar.dev/",
         github: "https://github.com/jainmikul23",
       },
       highlights: [
@@ -191,10 +191,10 @@ export const rawProfile = {
       organization: "Quantnexaai <> GeeksforGeeks (GoG)",
       category: "Internship Recognition",
       description:
-        "Cleared Round 1 selection for the Quantnexaai × GoG internship program with Relay Workspace (realy-workspace.tech), an in-browser code editor, live HTML previewer, and stateful Python/Jupyter notebook analysis workspace.",
+        "Cleared Round 1 selection for the Quantnexaai × GoG internship program with Relay Workspace (relay-workspace.parthnagar.dev), an in-browser code editor, live HTML previewer, and stateful Python/Jupyter notebook analysis workspace.",
       image: "/images/quantnexaai-intern-round1.jpg",
       badge: "Round 1 Selected • Quantnexaai <> GoG (Built Relay Workspace)",
-      link: "https://www.realy-workspace.tech/",
+      link: "https://relay-workspace.parthnagar.dev/",
     },
     {
       period: "2023 - Present",

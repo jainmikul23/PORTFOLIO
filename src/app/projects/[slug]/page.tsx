@@ -102,12 +102,12 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
               <p className={styles.prose}>
                 Relay Workspace (
                 <a
-                  href="https://www.realy-workspace.tech/"
+                  href="https://relay-workspace.parthnagar.dev/"
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: "var(--brass)", textDecoration: "underline" }}
                 >
-                  realy-workspace.tech
+                  relay-workspace.parthnagar.dev
                 </a>
                 ) eliminates local environment setup by bringing together Monaco code editing, live
                 website previewing, stateful Jupyter (<code>.ipynb</code>) Python notebook execution,

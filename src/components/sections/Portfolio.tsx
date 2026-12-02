@@ -415,7 +415,7 @@ export function Portfolio() {
                         <div className={styles.relayMock}>
                           <div className={styles.relayTop}>
                             <span>relay</span>
-                            <small>realy-workspace.tech</small>
+                            <small>relay-workspace.parthnagar.dev</small>
                           </div>
                           <div className={styles.relayWindow}>
                             <div className={styles.relayTabs}>

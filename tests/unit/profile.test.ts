@@ -19,7 +19,7 @@ describe("Profile & Content Integrity", () => {
     const relay = profile.projects.find((p) => p.slug === "relay-workspace");
     expect(relay).toBeDefined();
     expect(relay?.flagship).toBe(true);
-    expect(relay?.links?.live).toBe("https://www.realy-workspace.tech/");
+    expect(relay?.links?.live).toBe("https://relay-workspace.parthnagar.dev/");
 
     const healthDost = profile.projects.find((p) => p.slug === "healthdost");
     expect(healthDost).toBeDefined();
@@ -36,7 +36,7 @@ describe("Profile & Content Integrity", () => {
     const intern = profile.journey.find((j) => j.title.includes("Quantnexaai"));
     expect(intern).toBeDefined();
     expect(intern?.image).toBe("/images/quantnexaai-intern-round1.jpg");
-    expect(intern?.link).toBe("https://www.realy-workspace.tech/");
+    expect(intern?.link).toBe("https://relay-workspace.parthnagar.dev/");
   });
 
   it("includes authentic HackDay 2nd position achievement with photo asset", () => {
