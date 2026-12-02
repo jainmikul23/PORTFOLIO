@@ -13,13 +13,37 @@ import styles from "./Portfolio.module.css";
 
 const OrbitCore = dynamic(() => import("@/components/three/OrbitCore"), { ssr: false });
 
-const names = ["HealthDost", "Civic Issue System", "Online Examination", "Banking Management"];
-const categories = [
-  "HEALTHCARE · AI",
-  "CIVIC TECH · FULL STACK",
-  "EDUCATION · FRONTEND",
-  "FINTECH · BACKEND",
-];
+const PROJECT_DISPLAY: Record<
+  string,
+  { name: string; category: string; visualClass: string; badge?: string }
+> = {
+  "relay-workspace": {
+    name: "Relay Workspace",
+    category: "DEVTOOLS · INTERNSHIP SELECTED",
+    visualClass: "visualRelay",
+    badge: "ROUND 1 INTERNSHIP SELECTED",
+  },
+  healthdost: {
+    name: "HealthDost",
+    category: "HEALTHCARE · AI",
+    visualClass: "visual0",
+  },
+  "civic-issue-system": {
+    name: "Civic Issue System",
+    category: "CIVIC TECH · FULL STACK",
+    visualClass: "visual1",
+  },
+  "online-examination-system": {
+    name: "Online Examination",
+    category: "EDUCATION · FRONTEND",
+    visualClass: "visual2",
+  },
+  "banking-management-system": {
+    name: "Banking Management",
+    category: "FINTECH · BACKEND",
+    visualClass: "visual3",
+  },
+};
 
 export function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
@@ -34,10 +58,13 @@ export function Portfolio() {
       let playHeroEntry: (() => void) | undefined;
 
       const context = gsap.context(() => {
-        // Stage hero elements cleanly until LoadingScreen completes 100% and lifts
-        gsap.set(`.${styles.navigation}`, { y: -22, opacity: 0 });
-        gsap.set("[data-entry]", { y: 42, scale: 0.97, opacity: 0 });
-        gsap.set(`.${styles.orbitStage}`, { scale: 0.86, opacity: 0, rotate: -6 });
+        // Stage hero elements behind lifting loader curtain for seamless spring bounce entrance
+        gsap.set(`.${styles.hero}`, { scale: 0.965, y: 18, transformOrigin: "center top" });
+        gsap.set(`.${styles.aura}`, { scale: 0.72, opacity: 0 });
+        gsap.set(`.${styles.navigation}`, { y: -36, scale: 0.94, opacity: 0 });
+        gsap.set("[data-entry]", { y: 44, scale: 0.96, opacity: 0 });
+        gsap.set(`.${styles.heroActions} > a`, { y: 22, scale: 0.86, opacity: 0 });
+        gsap.set(`.${styles.orbitStage}`, { scale: 0.72, y: 38, rotate: -10, opacity: 0 });
 
         playHeroEntry = () => {
           if (heroEntered) return;
@@ -45,13 +72,38 @@ export function Portfolio() {
 
           gsap
             .timeline()
-            .to(`.${styles.navigation}`, {
-              y: 0,
-              opacity: 1,
-              duration: 0.85,
-              ease: "power3.out",
-              delay: 0.18,
-            })
+            .to(
+              `.${styles.hero}`,
+              {
+                scale: 1,
+                y: 0,
+                duration: 1.05,
+                ease: "power4.out",
+                clearProps: "transform",
+              },
+              0,
+            )
+            .to(
+              `.${styles.aura}`,
+              {
+                scale: 1,
+                opacity: 1,
+                duration: 1.15,
+                ease: "power3.out",
+              },
+              0.05,
+            )
+            .to(
+              `.${styles.navigation}`,
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.95,
+                ease: "back.out(1.6)",
+              },
+              0.08,
+            )
             .to(
               "[data-entry]",
               {
@@ -59,35 +111,51 @@ export function Portfolio() {
                 scale: 1,
                 opacity: 1,
                 duration: 1.05,
-                stagger: 0.08,
-                ease: "power4.out",
+                stagger: 0.075,
+                ease: "back.out(1.25)",
               },
-              0.24,
+              0.12,
+            )
+            .to(
+              `.${styles.heroActions} > a`,
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 1.15,
+                stagger: 0.08,
+                ease: "elastic.out(1, 0.65)",
+              },
+              0.32,
             )
             .to(
               `.${styles.orbitStage}`,
               {
                 scale: 1,
+                y: 0,
                 rotate: 0,
                 opacity: 1,
-                duration: 1.25,
-                ease: "expo.out",
+                duration: 1.4,
+                ease: "elastic.out(1, 0.68)",
               },
-              0.28,
+              0.18,
             );
         };
 
-        gsap.to(`.${styles.aura}`, {
-          y: 180,
-          scale: 1.3,
-          opacity: 0.3,
-          scrollTrigger: {
-            trigger: `.${styles.hero}`,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.4,
+        gsap.fromTo(
+          `.${styles.aura}`,
+          { y: 0 },
+          {
+            y: 180,
+            ease: "none",
+            scrollTrigger: {
+              trigger: `.${styles.hero}`,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1.4,
+            },
           },
-        });
+        );
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
           revealOnScroll(el, { y: 45, duration: 1 });
         });
@@ -106,7 +174,7 @@ export function Portfolio() {
           const nextCard = projectCards[index + 1];
           const cardSurface = card.querySelector(`.${styles.projectLink}`) as HTMLElement | null;
           if (nextCard && cardSurface) {
-            const targetScale = 0.91 + index * 0.02;
+            const targetScale = 0.89 + index * 0.022;
             gsap.fromTo(
               cardSurface,
               {
@@ -305,105 +373,137 @@ export function Portfolio() {
               <h2>Projects</h2>
             </div>
             <p>
-              Web applications I’ve built for healthcare, civic reporting, examinations, and
-              banking.
+              Web applications I’ve built for browser IDEs, healthcare, civic reporting,
+              examinations, and banking.
             </p>
           </div>
           <div className={styles.projectGrid}>
-            {profile.projects.map((project, index) => (
-              <article
-                key={project.slug}
-                className={styles.project}
-                style={{ "--card-index": index } as React.CSSProperties}
-                onPointerMove={tilt}
-                onPointerLeave={(e) => {
-                  gsap.to(e.currentTarget, {
-                    rotateX: 0,
-                    rotateY: 0,
-                    duration: 0.8,
-                    ease: "elastic.out(1,.6)",
-                  });
-                }}
-              >
-                <Link
-                  href={`/projects/${project.slug}`}
-                  className={styles.projectLink}
-                  aria-label={`Explore ${names[index]}`}
-                  data-haptic="heavy"
-                  onClick={() => haptic.heavy()}
+            {profile.projects.map((project, index) => {
+              const meta = PROJECT_DISPLAY[project.slug] ?? {
+                name: project.title,
+                category: "ENGINEERING",
+                visualClass: `visual${index % 4}`,
+              };
+              const isRelay = project.slug === "relay-workspace";
+
+              return (
+                <article
+                  key={project.slug}
+                  className={styles.project}
+                  style={{ "--card-index": index } as React.CSSProperties}
+                  onPointerMove={tilt}
+                  onPointerLeave={(e) => {
+                    gsap.to(e.currentTarget, {
+                      rotateX: 0,
+                      rotateY: 0,
+                      duration: 0.8,
+                      ease: "elastic.out(1,.6)",
+                    });
+                  }}
                 >
-                  <div className={`${styles.projectVisual} ${styles[`visual${index}`]}`}>
-                    {index === 0 ? (
-                      <div className={styles.healthMock}>
-                        <span>
-                          healthdost<span>✳</span>
-                        </span>
-                        <p>
-                          Rural healthcare
-                          <br />
-                          assistance.
-                        </p>
-                        <div className={styles.healthWave}>＋</div>
-                        <small>AI-ASSISTED HEALTHCARE</small>
-                      </div>
-                    ) : index === 1 ? (
-                      <div className={styles.civicMock}>
-                        <div className={styles.mapGrid} />
-                        <span className={styles.mapPin}>+</span>
-                        <div className={styles.mapTicket}>
-                          <span>Community report</span>
-                          <strong>
-                            Report and track
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className={styles.projectLink}
+                    aria-label={`Explore ${meta.name}`}
+                    data-haptic="heavy"
+                    onClick={() => haptic.heavy()}
+                  >
+                    <div
+                      className={`${styles.projectVisual} ${styles[meta.visualClass] ?? styles.visual0}`}
+                    >
+                      {isRelay ? (
+                        <div className={styles.relayMock}>
+                          <div className={styles.relayTop}>
+                            <span>relay</span>
+                            <small>realy-workspace.tech</small>
+                          </div>
+                          <div className={styles.relayWindow}>
+                            <div className={styles.relayTabs}>
+                              <span>notebook.ipynb</span>
+                              <span>preview.html</span>
+                            </div>
+                            <strong>
+                              Write, run &amp;
+                              <br />
+                              preview code.
+                            </strong>
+                            <small>MONACO EDITOR · PYTHON KERNEL · CSV ANALYTICS</small>
+                          </div>
+                        </div>
+                      ) : project.slug === "healthdost" ? (
+                        <div className={styles.healthMock}>
+                          <span>
+                            healthdost<span>✳</span>
+                          </span>
+                          <p>
+                            Rural healthcare
                             <br />
-                            civic issues.
+                            assistance.
+                          </p>
+                          <div className={styles.healthWave}>＋</div>
+                          <small>AI-ASSISTED HEALTHCARE</small>
+                        </div>
+                      ) : project.slug === "civic-issue-system" ? (
+                        <div className={styles.civicMock}>
+                          <div className={styles.mapGrid} />
+                          <span className={styles.mapPin}>+</span>
+                          <div className={styles.mapTicket}>
+                            <span>Community report</span>
+                            <strong>
+                              Report and track
+                              <br />
+                              civic issues.
+                            </strong>
+                            <small>Reported · Verified · Resolved</small>
+                          </div>
+                        </div>
+                      ) : project.slug === "online-examination-system" ? (
+                        <div className={styles.examMock}>
+                          <span>ONLINE EXAMINATION</span>
+                          <strong>
+                            Questions, answers,
+                            <br />
+                            and timed tests.
                           </strong>
-                          <small>Reported · Verified · Resolved</small>
+                          <div>
+                            <b>Question 08</b>
+                            <span>24:59</span>
+                          </div>
+                          <i />
+                          <i />
+                          <i />
                         </div>
-                      </div>
-                    ) : index === 2 ? (
-                      <div className={styles.examMock}>
-                        <span>ONLINE EXAMINATION</span>
-                        <strong>
-                          Questions, answers,
-                          <br />
-                          and timed tests.
-                        </strong>
-                        <div>
-                          <b>Question 08</b>
-                          <span>24:59</span>
+                      ) : (
+                        <div className={styles.bankMock}>
+                          <span>BANKING MANAGEMENT</span>
+                          <div className={styles.bankCard}>
+                            <span>MJ / BANKING</span>
+                            <strong>Accounts &amp; transfers.</strong>
+                            <small>ATOMIC TRANSACTIONS · PRECISE BY DESIGN</small>
+                          </div>
                         </div>
-                        <i />
-                        <i />
-                        <i />
-                      </div>
-                    ) : (
-                      <div className={styles.bankMock}>
-                        <span>BANKING MANAGEMENT</span>
-                        <div className={styles.bankCard}>
-                          <span>MJ / BANKING</span>
-                          <strong>Accounts & transfers.</strong>
-                          <small>ATOMIC TRANSACTIONS · PRECISE BY DESIGN</small>
-                        </div>
-                      </div>
-                    )}
-                    <span className={styles.previewLabel}>INTERFACE CONCEPT</span>
-                  </div>
-                  <div className={styles.projectInfo}>
-                    <span>{categories[index]}</span>
-                    <h3>
-                      {names[index]}
-                      <span>View project</span>
-                    </h3>
-                    <p>{project.tagline}</p>
-                    <div className={styles.tags}>
-                      {project.stack.slice(0, 3).map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
+                      )}
+                      <span className={styles.previewLabel}>
+                        {meta.badge ?? "INTERFACE CONCEPT"}
+                      </span>
                     </div>
-                  </div>
-                </Link>
-              </article>
-            ))}
+                    <div className={styles.projectInfo}>
+                      <span>{meta.category}</span>
+                      <h3>
+                        {meta.name}
+                        <span>View project</span>
+                      </h3>
+                      <p>{project.tagline}</p>
+                      <div className={styles.tags}>
+                        {project.stack.slice(0, 3).map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </section>
         <section id="about" className={styles.about}>

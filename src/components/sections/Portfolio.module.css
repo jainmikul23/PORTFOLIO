@@ -379,6 +379,68 @@
   align-items: center;
   justify-content: center;
 }
+.visualRelay {
+  background: #1a4139;
+}
+.visualRelay .previewLabel {
+  color: #cfe0d7;
+}
+.relayMock {
+  width: 82%;
+  color: #f4f1ea;
+}
+.relayTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: #cfe0d7;
+}
+.relayTop span {
+  font-weight: 600;
+  color: #ffffff;
+}
+.relayWindow {
+  background: #f4f1ea;
+  color: #16201b;
+  border-radius: 14px;
+  padding: 20px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 22px 45px rgba(8, 22, 18, 0.45);
+  transform: rotate(-3deg);
+}
+.relayTabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.relayTabs span {
+  font-size: 9px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e5e0d5;
+  color: #244438;
+  font-weight: 600;
+}
+.relayTabs span:first-child {
+  background: #1f4d3f;
+  color: #f4f1ea;
+}
+.relayWindow strong {
+  display: block;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  margin-bottom: 14px;
+}
+.relayWindow small {
+  font-size: 8px;
+  letter-spacing: 1px;
+  color: #42594f;
+}
 .visual0 {
   background: #d7e2db;
 }

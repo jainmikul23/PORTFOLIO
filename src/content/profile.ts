@@ -64,6 +64,33 @@ export const rawProfile = {
   },
   projects: [
     {
+      slug: "relay-workspace",
+      title: "Relay Workspace: Browser IDE & Python Notebooks",
+      tagline:
+        "In-browser engineering workspace for Monaco code editing, live HTML previews, Jupyter notebooks, and CSV analysis — used to clear Round 1 internship selection for Quantnexaai × GoG.",
+      problem:
+        "Setting up local Python kernels, CSV exploration scripts, and HTML preview servers creates unnecessary friction when reviewing code, running notebooks, or demonstrating prototypes quickly.",
+      solution:
+        "Built Relay Workspace (realy-workspace.tech), a zero-setup browser IDE combining Monaco-style code editing, local file/folder tree ingestion, side-by-side HTML live previews, stateful .ipynb Python notebook execution, and interactive CSV analytics.",
+      myContribution:
+        "Built and shipped the web workspace architecture across the Code Editor (#editor) and Data Analysis (#analysis) modes, implementing in-browser Python notebook execution with session state persistence across cells, live HTML site previews, and interactive CSV visualization.",
+      flagship: true,
+      stack: ["React", "TypeScript", "Monaco Editor", "Python Notebooks", "CSV Analytics", "Vite"],
+      role: "Creator & Full Stack Lead • Cleared Quantnexaai × GoG Round 1",
+      impact:
+        "Selected in Round 1 for the Quantnexaai × GoG Internship program; live in production at realy-workspace.tech.",
+      links: {
+        live: "https://www.realy-workspace.tech/",
+        github: "https://github.com/jainmikul23",
+      },
+      highlights: [
+        "Cleared Round 1 Internship Selection for Quantnexaai × GoG alongside teammates Parth Nagar, Parul Vyas, Parth Jakar, and Om Waghale",
+        "Browser-native Monaco code editor supporting single-file and full local directory uploads with live side-by-side HTML previews",
+        "Stateful Jupyter (.ipynb) execution running sequential or single cells with shared session variables and zero local Python setup",
+        "Dedicated Data Analysis workspace with custom CSV upload, table inspection, charting results, and interactive dashboard views",
+      ],
+    },
+    {
       slug: "healthdost",
       title: "HealthDost: Rural AI Healthcare",
       tagline: "Health-tech single-page app engineered for rural India with limited physical healthcare access.",
@@ -158,6 +185,17 @@ export const rawProfile = {
     },
   ],
   journey: [
+    {
+      period: "2026 • Internship",
+      title: "Selected — Round 1 • Quantnexaai × GoG Internship",
+      organization: "Quantnexaai <> GeeksforGeeks (GoG)",
+      category: "Internship Recognition",
+      description:
+        "Cleared Round 1 selection for the Quantnexaai × GoG internship program with Relay Workspace (realy-workspace.tech), an in-browser code editor, live HTML previewer, and stateful Python/Jupyter notebook analysis workspace.",
+      image: "/images/quantnexaai-intern-round1.jpg",
+      badge: "Round 1 Selected • Quantnexaai <> GoG (Built Relay Workspace)",
+      link: "https://www.realy-workspace.tech/",
+    },
     {
       period: "2023 - Present",
       title: "B.Tech in Computer Science & Engineering",

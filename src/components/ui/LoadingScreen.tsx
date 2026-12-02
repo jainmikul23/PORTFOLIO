@@ -57,7 +57,7 @@ export function LoadingScreen() {
         .timeline()
         .to(progress, {
           value: 100,
-          duration: 0.5,
+          duration: 0.48,
           ease: "power2.inOut",
           onStart: () => {
             intro.kill();
@@ -65,10 +65,16 @@ export function LoadingScreen() {
           onUpdate: updateProgress,
         })
         .to(contentRef.current, {
+          scale: 1.035,
+          duration: 0.14,
+          ease: "back.out(2.2)",
+        })
+        .to(contentRef.current, {
           opacity: 0,
-          y: -14,
-          duration: 0.4,
-          delay: 0.18,
+          y: -26,
+          scale: 0.96,
+          duration: 0.36,
+          delay: 0.08,
           ease: "power3.in",
           onStart: () => {
             document.documentElement.dataset.portfolioLoaded = "true";
@@ -78,11 +84,13 @@ export function LoadingScreen() {
         .to(
           root.current,
           {
-            yPercent: -100,
-            duration: 0.78,
+            yPercent: -102,
+            borderBottomLeftRadius: "36px",
+            borderBottomRightRadius: "36px",
+            duration: 0.85,
             ease: "power4.inOut",
           },
-          "-=0.14",
+          "-=0.22",
         )
         .set(root.current, { autoAlpha: 0 });
     });

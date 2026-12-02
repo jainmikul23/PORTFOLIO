@@ -128,6 +128,20 @@ export const JsonLd: React.FC = () => {
             position: 1,
             item: {
               "@type": "SoftwareApplication",
+              name: "Relay Workspace: Browser IDE & Python Notebooks",
+              description:
+                "Online workspace for Monaco code editing, live website previews, stateful Python/Jupyter notebooks, and CSV data analysis.",
+              applicationCategory: "DeveloperApplication",
+              operatingSystem: "Web",
+              url: "https://www.realy-workspace.tech/",
+              author: { "@id": `${siteUrl}/#person` },
+            },
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            item: {
+              "@type": "SoftwareApplication",
               name: "HealthDost: Rural AI Healthcare",
               description:
                 "Rural health-tech progressive web app integrating Gemini 2.5 Flash for multimodal medical triage and WebRTC consultation.",
@@ -139,7 +153,7 @@ export const JsonLd: React.FC = () => {
           },
           {
             "@type": "ListItem",
-            position: 2,
+            position: 3,
             item: {
               "@type": "SoftwareApplication",
               name: "Crowdsourced Civic Issue System",
@@ -153,7 +167,7 @@ export const JsonLd: React.FC = () => {
           },
           {
             "@type": "ListItem",
-            position: 3,
+            position: 4,
             item: {
               "@type": "SoftwareApplication",
               name: "Banking Management System",
@@ -167,7 +181,7 @@ export const JsonLd: React.FC = () => {
           },
           {
             "@type": "ListItem",
-            position: 4,
+            position: 5,
             item: {
               "@type": "SoftwareApplication",
               name: "Online Examination System",

@@ -13,6 +13,6 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       content: document.documentElement.scrollWidth,
     }));
     expect(sizes.content).toBeLessThanOrEqual(sizes.viewport);
-    await expect(page.locator("#projects article")).toHaveCount(4);
+    await expect(page.locator("#projects article")).toHaveCount(5);
   });
 }

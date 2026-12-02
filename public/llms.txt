@@ -15,7 +15,10 @@
 3. **Innovation & Emerging Tech:** Multimodal LLM integration (Gemini 2.5 Flash), peer-to-peer WebRTC media streams, and 3D WebGL experiences.
 
 ## Flagship Digital Products
-1. **HealthDost: Rural AI Healthcare**
+1. **Relay Workspace (https://www.realy-workspace.tech/)**
+   - In-browser workspace for Monaco code editing, live side-by-side HTML previews, stateful Jupyter (.ipynb) Python notebook execution, and CSV data analysis.
+   - Used to clear Round 1 Internship Selection for Quantnexaai × GoG.
+2. **HealthDost: Rural AI Healthcare**
    - Health-tech progressive web application designed for rural Central India with restricted clinic access.
    - Multimodal Gemini 2.5 Flash medical triage and clinical report generation.
    - Deterministic 85% confidence rule: handoff to AI Doctor Chat if triage confidence falls below 85%.
@@ -34,6 +37,8 @@
 3. **Round-2 Finalist • Kriyeta 36+ Hour National Hackathon (2026)**
    - Engineered "Civic Eye" — real-time AI road damage and pothole detection using computer vision and smartphone sensor telemetry.
    - Post: https://www.linkedin.com/posts/mikul-jain-29b6b231a_hackathon-kriyeta-finalist-ugcPost-7452021778521935872-Ygi1/
+4. **Round 1 Internship Selection • Quantnexaai × GoG (2026)**
+   - Selected in Round 1 with Relay Workspace (https://www.realy-workspace.tech/).
 
 ## Technical Toolkit
 - **Frontend:** React, Next.js, TypeScript, JavaScript, HTML5, CSS Modules, SCSS, Three.js, Lucide Icons

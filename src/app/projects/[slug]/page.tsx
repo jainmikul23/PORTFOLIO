@@ -92,6 +92,57 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
           </Glass>
         )}
 
+        {/* Relay Workspace Architecture Breakdown */}
+        {slug === "relay-workspace" && (
+          <div className={styles.deepDiveSection}>
+            <Glass variant="sheet" className={styles.deepDiveCard}>
+              <h2 className={styles.sectionHeading}>
+                Browser IDE &amp; Internship Selection Architecture
+              </h2>
+              <p className={styles.prose}>
+                Relay Workspace (
+                <a
+                  href="https://www.realy-workspace.tech/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "var(--brass)", textDecoration: "underline" }}
+                >
+                  realy-workspace.tech
+                </a>
+                ) eliminates local environment setup by bringing together Monaco code editing, live
+                website previewing, stateful Jupyter (<code>.ipynb</code>) Python notebook execution,
+                and interactive CSV analytics in one browser workspace.
+              </p>
+
+              <div className={styles.calloutBox}>
+                <strong>Quantnexaai &times; GoG Round 1 Selection:</strong> Built and presented
+                Relay Workspace to clear the Round 1 Internship selection for{" "}
+                <strong>Quantnexaai &lt;&gt; GoG</strong> with teammates Parth Nagar, Parul Vyas,
+                Parth Jakar, and Om Waghale.
+              </div>
+
+              <h3 className={styles.subHeading}>Core Workspace Modes</h3>
+              <ul className={styles.diagramList}>
+                <li>
+                  <strong>Code Editor (#editor):</strong> Upload local files or entire folders
+                  preserving directory hierarchy, edit with Monaco capabilities, and toggle
+                  side-by-side live HTML previews.
+                </li>
+                <li>
+                  <strong>Stateful Python Notebooks:</strong> Open <code>.ipynb</code> files and run
+                  individual cells or full notebooks sequentially while keeping variables in memory
+                  across cell executions.
+                </li>
+                <li>
+                  <strong>CSV Data Analysis (#analysis):</strong> Inspect uploaded or sample CSV
+                  datasets, execute Python transformations, inspect tables and charts in Results,
+                  and explore an interactive dashboard view.
+                </li>
+              </ul>
+            </Glass>
+          </div>
+        )}
+
         {/* HealthDost Specific Architecture Breakdown */}
         {slug === "healthdost" && (
           <div className={styles.deepDiveSection}>
@@ -230,7 +281,16 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
 
         {/* Footer Actions */}
         <div className={styles.footerActions}>
-          <Button href="/#projects" variant="primary" size="lg">
+          {project.links?.live && project.links.live.startsWith("http") && (
+            <Button href={project.links.live} external variant="primary" size="lg">
+              Launch Live Workspace &nearr;
+            </Button>
+          )}
+          <Button
+            href="/#projects"
+            variant={project.links?.live?.startsWith("http") ? "outline" : "primary"}
+            size="lg"
+          >
             &larr; Back to All Systems
           </Button>
           <Button href="/#contact" variant="ghost" size="lg">

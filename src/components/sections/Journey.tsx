@@ -159,9 +159,17 @@ export const Journey: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.linkedinLink}
-                        aria-label={`View LinkedIn post for ${item.title}`}
+                        aria-label={
+                          item.link.includes("linkedin.com")
+                            ? `View LinkedIn post for ${item.title}`
+                            : `Open live link for ${item.title}`
+                        }
                       >
-                        <span>View LinkedIn Post</span>
+                        <span>
+                          {item.link.includes("linkedin.com")
+                            ? "View LinkedIn Post"
+                            : "Open Relay Workspace"}
+                        </span>
                         <ExternalLink size={13} />
                       </a>
                     </div>

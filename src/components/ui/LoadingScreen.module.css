@@ -11,6 +11,8 @@
   padding: 38px 6%;
   visibility: hidden;
   pointer-events: none;
+  box-shadow: 0 28px 90px rgba(20, 19, 15, 0.14);
+  will-change: transform, opacity;
 }
 
 .top,

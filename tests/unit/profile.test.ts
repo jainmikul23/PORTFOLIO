@@ -16,6 +16,11 @@ describe("Profile & Content Integrity", () => {
   });
 
   it("contains flagship projects with structured highlights", () => {
+    const relay = profile.projects.find((p) => p.slug === "relay-workspace");
+    expect(relay).toBeDefined();
+    expect(relay?.flagship).toBe(true);
+    expect(relay?.links?.live).toBe("https://www.realy-workspace.tech/");
+
     const healthDost = profile.projects.find((p) => p.slug === "healthdost");
     expect(healthDost).toBeDefined();
     expect(healthDost?.flagship).toBe(true);
@@ -25,6 +30,13 @@ describe("Profile & Content Integrity", () => {
     const civic = profile.projects.find((p) => p.slug === "civic-issue-system");
     expect(civic).toBeDefined();
     expect(civic?.flagship).toBe(true);
+  });
+
+  it("includes Quantnexaai x GoG Round 1 internship selection milestone with photo asset", () => {
+    const intern = profile.journey.find((j) => j.title.includes("Quantnexaai"));
+    expect(intern).toBeDefined();
+    expect(intern?.image).toBe("/images/quantnexaai-intern-round1.jpg");
+    expect(intern?.link).toBe("https://www.realy-workspace.tech/");
   });
 
   it("includes authentic HackDay 2nd position achievement with photo asset", () => {
