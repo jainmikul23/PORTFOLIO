@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import styles from "./LoadingScreen.module.css";
 
-const STATUS_MESSAGES = ["Opening Portfolio...", "Loading Orbit Core..."];
+const STATUS_TEXT = "Opening Portfolio...";
 
 export function LoadingScreen() {
   const root = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [messageIndex, setMessageIndex] = useState(0);
+  const percentRef = useRef<HTMLSpanElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -20,19 +21,33 @@ export function LoadingScreen() {
 
     let cancelled = false;
     let finishTl: gsap.core.Timeline | undefined;
+    const progress = { value: 0 };
 
-    gsap.set(root.current, { autoAlpha: 1 });
+    const updateProgress = () => {
+      const pct = Math.min(100, Math.max(0, Math.round(progress.value)));
+      if (percentRef.current) {
+        percentRef.current.textContent = `${String(pct).padStart(3, "0")}%`;
+      }
+      if (fillRef.current) {
+        gsap.set(fillRef.current, { scaleX: pct / 100 });
+      }
+    };
+
+    gsap.set(root.current, { autoAlpha: 1, yPercent: 0 });
     gsap.fromTo(
       contentRef.current,
-      { opacity: 0, y: 10 },
+      { opacity: 0, y: 12 },
       { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
     );
 
-    const swapTimer = window.setTimeout(() => {
-      if (!cancelled) setMessageIndex(1);
-    }, 650);
+    const intro = gsap.to(progress, {
+      value: 88,
+      duration: 1.05,
+      ease: "power2.out",
+      onUpdate: updateProgress,
+    });
 
-    const minDisplay = new Promise((resolve) => setTimeout(resolve, 1150));
+    const minDisplay = new Promise((resolve) => setTimeout(resolve, 1100));
     const fontFallback = new Promise((resolve) => setTimeout(resolve, 2000));
 
     Promise.all([minDisplay, Promise.race([document.fonts.ready, fontFallback])]).then(() => {
@@ -40,10 +55,20 @@ export function LoadingScreen() {
 
       finishTl = gsap
         .timeline()
+        .to(progress, {
+          value: 100,
+          duration: 0.5,
+          ease: "power2.inOut",
+          onStart: () => {
+            intro.kill();
+          },
+          onUpdate: updateProgress,
+        })
         .to(contentRef.current, {
           opacity: 0,
-          y: -12,
-          duration: 0.42,
+          y: -14,
+          duration: 0.4,
+          delay: 0.18,
           ease: "power3.in",
           onStart: () => {
             document.documentElement.dataset.portfolioLoaded = "true";
@@ -53,30 +78,52 @@ export function LoadingScreen() {
         .to(
           root.current,
           {
-            autoAlpha: 0,
-            duration: 0.55,
-            ease: "power2.inOut",
+            yPercent: -100,
+            duration: 0.78,
+            ease: "power4.inOut",
           },
-          "-=0.18",
-        );
+          "-=0.14",
+        )
+        .set(root.current, { autoAlpha: 0 });
     });
 
     return () => {
       cancelled = true;
-      window.clearTimeout(swapTimer);
+      intro.kill();
       finishTl?.kill();
     };
   }, []);
 
   return (
     <div ref={root} className={styles.loadingContainer} aria-hidden="true">
-      <div ref={contentRef} className={styles.loaderRow}>
-        <span className={styles.bars}>
-          <span className={`${styles.bar} ${styles.bar1}`} />
-          <span className={`${styles.bar} ${styles.bar2}`} />
-          <span className={`${styles.bar} ${styles.bar3}`} />
-        </span>
-        <span className={styles.statusText}>{STATUS_MESSAGES[messageIndex]}</span>
+      <div className={styles.top}>
+        <span>MIKUL JAIN</span>
+        <span>FULL STACK DEVELOPER</span>
+      </div>
+
+      <div ref={contentRef} className={styles.centerStack}>
+        <div className={styles.loaderRow}>
+          <span className={styles.bars}>
+            <span className={`${styles.bar} ${styles.bar1}`} />
+            <span className={`${styles.bar} ${styles.bar2}`} />
+            <span className={`${styles.bar} ${styles.bar3}`} />
+          </span>
+          <span className={styles.statusText}>{STATUS_TEXT}</span>
+        </div>
+
+        <div className={styles.progressWrap}>
+          <div className={styles.progressTrack}>
+            <div ref={fillRef} className={styles.progressFill} />
+          </div>
+          <span ref={percentRef} className={styles.percentText}>
+            000%
+          </span>
+        </div>
+      </div>
+
+      <div className={styles.bottom}>
+        <span>INDORE, INDIA</span>
+        <span>PROJECTS &amp; ACHIEVEMENTS</span>
       </div>
     </div>
   );
