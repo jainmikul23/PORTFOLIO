@@ -29,15 +29,54 @@ export function Portfolio() {
     initGSAP();
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
+      let heroEntered = false;
+      let fallbackTimer: number | undefined;
+      let playHeroEntry: (() => void) | undefined;
+
       const context = gsap.context(() => {
-        gsap.from("[data-entry]", {
-          y: 34,
-          opacity: 0,
-          duration: 1.4,
-          stagger: 0.12,
-          delay: 1.5,
-          ease: "power3.out",
-        });
+        // Stage hero elements cleanly until LoadingScreen completes 100% and lifts
+        gsap.set(`.${styles.navigation}`, { y: -22, opacity: 0 });
+        gsap.set("[data-entry]", { y: 42, scale: 0.97, opacity: 0 });
+        gsap.set(`.${styles.orbitStage}`, { scale: 0.86, opacity: 0, rotate: -6 });
+
+        playHeroEntry = () => {
+          if (heroEntered) return;
+          heroEntered = true;
+
+          gsap
+            .timeline()
+            .to(`.${styles.navigation}`, {
+              y: 0,
+              opacity: 1,
+              duration: 0.85,
+              ease: "power3.out",
+              delay: 0.18,
+            })
+            .to(
+              "[data-entry]",
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 1.05,
+                stagger: 0.08,
+                ease: "power4.out",
+              },
+              0.24,
+            )
+            .to(
+              `.${styles.orbitStage}`,
+              {
+                scale: 1,
+                rotate: 0,
+                opacity: 1,
+                duration: 1.25,
+                ease: "expo.out",
+              },
+              0.28,
+            );
+        };
+
         gsap.to(`.${styles.aura}`, {
           y: 180,
           scale: 1.3,
@@ -52,15 +91,44 @@ export function Portfolio() {
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
           revealOnScroll(el, { y: 45, duration: 1 });
         });
-        gsap.utils.toArray<HTMLElement>(`.${styles.project}`).forEach((card, index) => {
+
+        const projectCards = gsap.utils.toArray<HTMLElement>(`.${styles.project}`);
+        projectCards.forEach((card, index) => {
           revealOnScroll(card, {
-            y: 64,
-            scale: 0.96,
+            y: 68,
+            scale: 0.95,
             duration: 0.95,
-            delay: (index % 2) * 0.08,
-            start: "top 90%",
+            start: "top 92%",
             onEnter: () => haptic.cardReveal(),
           });
+
+          // Continuous 3D sticky-deck compression when the next card scrolls over this card
+          const nextCard = projectCards[index + 1];
+          const cardSurface = card.querySelector(`.${styles.projectLink}`) as HTMLElement | null;
+          if (nextCard && cardSurface) {
+            const targetScale = 0.91 + index * 0.02;
+            gsap.fromTo(
+              cardSurface,
+              {
+                scale: 1,
+                rotateX: 0,
+                filter: "brightness(1)",
+                transformPerspective: 1400,
+              },
+              {
+                scale: targetScale,
+                rotateX: -2.4,
+                filter: "brightness(0.95)",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: nextCard,
+                  start: "top 86%",
+                  end: "top 20%",
+                  scrub: 0.65,
+                },
+              },
+            );
+          }
 
           const artwork = card.querySelector(
             `.${styles.projectVisual} > div:first-child`,
@@ -68,9 +136,9 @@ export function Portfolio() {
           if (artwork) {
             gsap.fromTo(
               artwork,
-              { y: 14 },
+              { y: 18 },
               {
-                y: -14,
+                y: -18,
                 ease: "none",
                 scrollTrigger: {
                   trigger: card,
@@ -82,6 +150,7 @@ export function Portfolio() {
             );
           }
         });
+
         revealOnScroll(`.${styles.aboutFacts} > div`, {
           trigger: `.${styles.aboutFacts}`,
           y: 24,
@@ -90,7 +159,21 @@ export function Portfolio() {
           start: "top 90%",
         });
       }, root);
-      return () => context.revert();
+
+      const handleLoaded = () => playHeroEntry?.();
+      if (document.documentElement.dataset.portfolioLoaded === "true") {
+        handleLoaded();
+      } else {
+        window.addEventListener("portfolio:loaded", handleLoaded, { once: true });
+        // Safety fallback if LoadingScreen is skipped or slow fonts timeout
+        fallbackTimer = window.setTimeout(handleLoaded, 2900);
+      }
+
+      return () => {
+        window.removeEventListener("portfolio:loaded", handleLoaded);
+        if (fallbackTimer) window.clearTimeout(fallbackTimer);
+        context.revert();
+      };
     });
     return () => media.revert();
   }, []);
@@ -231,6 +314,7 @@ export function Portfolio() {
               <article
                 key={project.slug}
                 className={styles.project}
+                style={{ "--card-index": index } as React.CSSProperties}
                 onPointerMove={tilt}
                 onPointerLeave={(e) => {
                   gsap.to(e.currentTarget, {

@@ -9,7 +9,11 @@ export function LoadingScreen() {
   const number = useRef<HTMLSpanElement>(null);
   const line = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.dataset.portfolioLoaded = "true";
+      window.dispatchEvent(new CustomEvent("portfolio:loaded"));
+      return;
+    }
     let cancelled = false;
     let finish: gsap.core.Timeline | undefined;
     const progress = { value: 0 };
@@ -39,7 +43,16 @@ export function LoadingScreen() {
           onUpdate: update,
           ease: "power2.inOut",
         })
-        .to(root.current, { yPercent: -100, duration: 0.9, ease: "power4.inOut", delay: 0.15 })
+        .to(root.current, {
+          yPercent: -100,
+          duration: 0.9,
+          ease: "power4.inOut",
+          delay: 0.15,
+          onStart: () => {
+            document.documentElement.dataset.portfolioLoaded = "true";
+            window.dispatchEvent(new CustomEvent("portfolio:loaded"));
+          },
+        })
         .set(root.current, { autoAlpha: 0 });
     });
     return () => {

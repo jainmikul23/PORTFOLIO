@@ -28,6 +28,7 @@ export const Journey: React.FC = () => {
           const card = item.querySelector(`.${styles.milestoneCard}`);
           const dot = item.querySelector(`.${styles.spineDot}`);
           const period = item.querySelector(`.${styles.periodCol}`);
+          const photo = item.querySelector(`.${styles.milestoneImageWrapper}`);
 
           if (card) {
             revealOnScroll(card, {
@@ -38,6 +39,23 @@ export const Journey: React.FC = () => {
               start: "top 92%",
               onEnter: () => haptic.selection(),
             });
+          }
+
+          if (photo) {
+            gsap.fromTo(
+              photo,
+              { y: 14 },
+              {
+                y: -14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: item,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.8,
+                },
+              },
+            );
           }
 
           if (dot) {

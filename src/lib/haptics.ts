@@ -112,6 +112,13 @@ class HapticsEngine {
     if (now - this.lastTriggerTime < this.THROTTLE_MS) return;
     this.lastTriggerTime = now;
 
+    const hasActivation =
+      typeof navigator !== "undefined" && "userActivation" in navigator
+        ? navigator.userActivation.hasBeenActive
+        : true;
+
+    if (!hasActivation) return;
+
     // 1. Hardware Vibration API (Android Chrome, supported browsers)
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       try {
