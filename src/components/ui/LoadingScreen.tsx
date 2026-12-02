@@ -1,85 +1,83 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import styles from "./LoadingScreen.module.css";
 
+const STATUS_MESSAGES = ["Opening Portfolio...", "Loading Orbit Core..."];
+
 export function LoadingScreen() {
   const root = useRef<HTMLDivElement>(null);
-  const number = useRef<HTMLSpanElement>(null);
-  const line = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [messageIndex, setMessageIndex] = useState(0);
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.dataset.portfolioLoaded = "true";
       window.dispatchEvent(new CustomEvent("portfolio:loaded"));
       return;
     }
+
     let cancelled = false;
-    let finish: gsap.core.Timeline | undefined;
-    const progress = { value: 0 };
+    let finishTl: gsap.core.Timeline | undefined;
+
     gsap.set(root.current, { autoAlpha: 1 });
-    const update = () => {
-      if (number.current)
-        number.current.textContent = String(Math.round(progress.value)).padStart(3, "0");
-      gsap.set(line.current, { scaleX: progress.value / 100 });
-    };
-    const intro = gsap.to(progress, {
-      value: 88,
-      duration: 1.2,
-      ease: "power2.out",
-      onUpdate: update,
-    });
-    const timeout = new Promise((resolve) => setTimeout(resolve, 2500));
-    Promise.race([document.fonts.ready, timeout]).then(() => {
+    gsap.fromTo(
+      contentRef.current,
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+    );
+
+    const swapTimer = window.setTimeout(() => {
+      if (!cancelled) setMessageIndex(1);
+    }, 650);
+
+    const minDisplay = new Promise((resolve) => setTimeout(resolve, 1150));
+    const fontFallback = new Promise((resolve) => setTimeout(resolve, 2000));
+
+    Promise.all([minDisplay, Promise.race([document.fonts.ready, fontFallback])]).then(() => {
       if (cancelled) return;
-      finish = gsap
-        .timeline({ delay: 0.8 })
-        .to(progress, {
-          value: 100,
-          duration: 0.55,
-          onStart: () => {
-            intro.kill();
-          },
-          onUpdate: update,
-          ease: "power2.inOut",
-        })
-        .to(root.current, {
-          yPercent: -100,
-          duration: 0.9,
-          ease: "power4.inOut",
-          delay: 0.15,
+
+      finishTl = gsap
+        .timeline()
+        .to(contentRef.current, {
+          opacity: 0,
+          y: -12,
+          duration: 0.42,
+          ease: "power3.in",
           onStart: () => {
             document.documentElement.dataset.portfolioLoaded = "true";
             window.dispatchEvent(new CustomEvent("portfolio:loaded"));
           },
         })
-        .set(root.current, { autoAlpha: 0 });
+        .to(
+          root.current,
+          {
+            autoAlpha: 0,
+            duration: 0.55,
+            ease: "power2.inOut",
+          },
+          "-=0.18",
+        );
     });
+
     return () => {
       cancelled = true;
-      intro.kill();
-      finish?.kill();
+      window.clearTimeout(swapTimer);
+      finishTl?.kill();
     };
   }, []);
+
   return (
     <div ref={root} className={styles.loadingContainer} aria-hidden="true">
-      <div className={styles.top}>
-        <span>MIKUL JAIN</span>
-        <span>FULL STACK DEVELOPER</span>
+      <div ref={contentRef} className={styles.loaderRow}>
+        <span className={styles.bars}>
+          <span className={`${styles.bar} ${styles.bar1}`} />
+          <span className={`${styles.bar} ${styles.bar2}`} />
+          <span className={`${styles.bar} ${styles.bar3}`} />
+        </span>
+        <span className={styles.statusText}>{STATUS_MESSAGES[messageIndex]}</span>
       </div>
-      <div className={styles.center}>
-        <p>
-          Mikul Jain
-          <br />
-          Portfolio
-        </p>
-        <span ref={number}>000</span>
-      </div>
-      <div className={styles.bottom}>
-        <span>LOADING</span>
-        <span>PROJECTS & ACHIEVEMENTS</span>
-      </div>
-      <div ref={line} className={styles.loadingBar} />
     </div>
   );
 }
