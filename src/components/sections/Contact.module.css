@@ -190,7 +190,9 @@
   color: var(--text-main);
   font-family: var(--font-body);
   font-size: 0.95rem;
-  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+  transition:
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
 }
 
 .inputField:focus,
@@ -217,7 +219,7 @@
   padding: 0.95rem 2rem;
   border-radius: var(--r-full);
   background: var(--accent-primary);
-  color: #172027;
+  color: #f0f6ea;
   font-family: var(--font-primary);
   font-size: 0.92rem;
   font-weight: 600;
@@ -228,7 +230,7 @@
 }
 
 .submitBtn:hover {
-  background: #d5e2e8;
+  background: #1948ad;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px var(--accent-glow);
 }
@@ -291,7 +293,7 @@
   padding: 0.75rem 1.35rem;
   border-radius: var(--r-full);
   background: var(--accent-primary);
-  color: #172027;
+  color: #f0f6ea;
   font-family: var(--font-primary);
   font-size: 0.88rem;
   font-weight: 600;

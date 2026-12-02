@@ -14,12 +14,12 @@
   --bg-channel-btn-hover: rgba(180, 207, 221, 0.12);
 
   /* Typography Colors */
-  --text-main: #f3f0e9;       /* Ivory / Clean White */
-  --text-muted: #b8bac3;      /* Crisp Legible Grey */
-  --text-dim: #9aa0ae;        /* AA Accessible Subdued */
+  --text-main: #f3f0e9; /* Ivory / Clean White */
+  --text-muted: #b8bac3; /* Crisp Legible Grey */
+  --text-dim: #9aa0ae; /* AA Accessible Subdued */
 
   /* Accents - Silver & Ice Blue */
-  --accent-primary: #b4cfdd;  /* Ice Blue */
+  --accent-primary: #b4cfdd; /* Ice Blue */
   --accent-glow: rgba(180, 207, 221, 0.28);
   --accent-secondary: #d5e2e8; /* Silver Highlight */
   --accent-secondary-glow: rgba(213, 226, 232, 0.2);
@@ -70,10 +70,10 @@
 
 [data-theme="light"] {
   /* Surfaces - Warm Porcelain Paper */
-  --bg-primary: #FAF8F5;
-  --bg-secondary: #F0ECE4;
-  --bg-card: #FFFFFF;
-  --bg-card-hover: #F8F6F2;
+  --bg-primary: #faf8f5;
+  --bg-secondary: #f0ece4;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8f6f2;
 
   /* Translucent Section Surfaces - Clean warm porcelain glow */
   --bg-section-primary: rgba(250, 248, 245, 0.88);
@@ -83,7 +83,7 @@
   --bg-channel-btn-hover: rgba(18, 20, 24, 0.07);
 
   /* Crisp Readable High-Contrast Typography */
-  --text-main: #14161B;
+  --text-main: #14161b;
   --text-muted: #3c4049;
   --text-dim: #555b68;
 
@@ -92,7 +92,7 @@
   --accent-glow: rgba(53, 88, 109, 0.2);
   --accent-secondary: #4c7084;
   --accent-secondary-glow: rgba(76, 112, 132, 0.16);
-  --accent-success: #1B7A5C;
+  --accent-success: #1b7a5c;
 
   /* Clean Borders & Shadows */
   --stroke: rgba(18, 20, 24, 0.08);
@@ -107,4 +107,30 @@
   --shadow-glass: 0 4px 20px -2px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-card: 0 4px 24px -4px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-accent: 0 8px 24px rgba(53, 88, 109, 0.2);
+}
+
+/* Shared seafoam palette, including project detail pages. */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --bg-primary: #e4f0e7;
+  --bg-secondary: #cce4d7;
+  --bg-card: #f0f6ea;
+  --bg-card-hover: #d5e7bd;
+  --bg-section-primary: #e4f0e7;
+  --bg-section-secondary: #cce4d7;
+  --text-main: #143e36;
+  --text-muted: #43665c;
+  --text-dim: #43665c;
+  --accent-primary: #2157c9;
+  --accent-secondary: #347756;
+  --accent-success: #236346;
+  --accent-glow: rgba(33, 87, 201, 0.12);
+  --stroke: rgba(32, 92, 56, 0.16);
+  --stroke-hi: rgba(32, 92, 56, 0.25);
+  --glass: rgba(230, 243, 227, 0.75);
+  --glass-panel: rgba(230, 243, 227, 0.75);
+  --glass-hi: rgba(230, 243, 227, 0.9);
+  --shadow-card: 0 12px 40px -20px #1d5c3926;
+  --shadow-glass: inset 0 1px 0 #fff, 0 14px 30px #214b3520;
 }

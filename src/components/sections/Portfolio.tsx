@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap, initGSAP } from "@/lib/animations/gsap";
@@ -9,7 +8,6 @@ import { profile } from "@/content/profile";
 import { Contact } from "./Contact";
 import styles from "./Portfolio.module.css";
 
-const Sculpture = dynamic(() => import("@/components/three/Sculpture"), { ssr: false });
 const names = ["HealthDost", "Civic Issue System", "Online Examination", "Banking Management"];
 const categories = [
   "HEALTHCARE · AI",
@@ -124,21 +122,26 @@ export function Portfolio() {
               </a>
             </div>
           </div>
-          <div
-            className={styles.sculpture}
-            role="img"
-            aria-label="A sculpted silver knot that rotates and shifts to ice blue as you scroll"
-          >
-            <div className={styles.sculptureFallback} />
-            <Sculpture />
-          </div>
-          <div className={styles.objectCaption} data-entry>
-            <span className={styles.cross}>+</span>
-            <span>
-              FORM MEETS FUNCTION
+          <div className={styles.heroPortrait} data-entry>
+            <div className={styles.photoFrame}>
+              <Image
+                src="/mikul-jain.jpg"
+                alt="Mikul Jain outdoors by the water"
+                width={1024}
+                height={1014}
+                priority
+                sizes="(max-width: 640px) 85vw, 36vw"
+              />
+            </div>
+            <span className={styles.photoSticker}>
+              Always
               <br />
-              <small>An exploration in motion</small>
+              curious.
             </span>
+            <div className={styles.photoNote}>
+              <strong>Mikul Jain</strong>
+              <span>Developer. Explorer. Work in progress.</span>
+            </div>
           </div>
           <div className={styles.heroBottom} data-entry>
             <span>
