@@ -6,6 +6,7 @@ import Link from "next/link";
 import { gsap, initGSAP } from "@/lib/animations/gsap";
 import { profile } from "@/content/profile";
 import { Contact } from "./Contact";
+import { Journey } from "./Journey";
 import styles from "./Portfolio.module.css";
 
 const names = ["HealthDost", "Civic Issue System", "Online Examination", "Banking Management"];
@@ -88,6 +89,7 @@ export function Portfolio() {
         <nav aria-label="Main navigation">
           <a href="#projects">Work</a>
           <a href="#about">About</a>
+          <a href="#journey">Awards</a>
           <a href="#contact" className={styles.navContact}>
             Let’s talk
           </a>
@@ -102,16 +104,16 @@ export function Portfolio() {
           </div>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow} data-entry>
-              Thoughtful code. Tangible experiences.
+              COMPUTER SCIENCE · AITR, INDORE
             </p>
             <h1 data-entry>
-              Built with logic.
+              Mikul Jain
               <br />
-              <span>Made to feel.</span>
+              <span>Full stack developer</span>
             </h1>
             <p className={styles.intro} data-entry>
-              I’m Mikul. I bring a product mindset to full stack engineering — building useful
-              things with a little more care.
+              I’m a Computer Science student in Indore. I build web applications with React,
+              Next.js, Python, and MySQL.
             </p>
             <div className={styles.heroActions} data-entry>
               <a className={styles.primaryButton} href="#projects">
@@ -133,25 +135,20 @@ export function Portfolio() {
                 sizes="(max-width: 640px) 85vw, 36vw"
               />
             </div>
-            <span className={styles.photoSticker}>
-              Always
-              <br />
-              curious.
-            </span>
             <div className={styles.photoNote}>
               <strong>Mikul Jain</strong>
-              <span>Developer. Explorer. Work in progress.</span>
+              <span>Indore, Madhya Pradesh</span>
             </div>
           </div>
           <div className={styles.heroBottom} data-entry>
             <span>
               SCROLL TO DISCOVER <span className={styles.scrollLine} />
             </span>
-            <span>DESIGNED WITH INTENT / DEVELOPED WITH CARE</span>
+            <span>REACT · NEXT.JS · PYTHON</span>
           </div>
         </section>
         <div className={styles.techStrip}>
-          <span>THE TOOLS BEHIND THE WORK</span>
+          <span>TECH STACK</span>
           <p>
             React <i>·</i> Next.js <i>·</i> TypeScript <i>·</i> Python <i>·</i> MySQL <i>·</i>{" "}
             Three.js
@@ -161,11 +158,11 @@ export function Portfolio() {
           <div className={styles.sectionHeading} data-reveal>
             <div>
               <p className={styles.eyebrow}>SELECTED WORK</p>
-              <h2>Ideas, made real.</h2>
+              <h2>Projects</h2>
             </div>
             <p>
-              Different problems. The same curiosity.
-              <br />A selection of things I’ve been building.
+              Web applications I’ve built for healthcare, civic reporting, examinations, and
+              banking.
             </p>
           </div>
           <div className={styles.projectGrid}>
@@ -195,9 +192,9 @@ export function Portfolio() {
                           healthdost<span>✳</span>
                         </span>
                         <p>
-                          Care, closer
+                          Rural healthcare
                           <br />
-                          to home.
+                          assistance.
                         </p>
                         <div className={styles.healthWave}>＋</div>
                         <small>AI-ASSISTED HEALTHCARE</small>
@@ -209,20 +206,20 @@ export function Portfolio() {
                         <div className={styles.mapTicket}>
                           <span>Community report</span>
                           <strong>
-                            Better streets.
+                            Report and track
                             <br />
-                            Together.
+                            civic issues.
                           </strong>
                           <small>Reported · Verified · Resolved</small>
                         </div>
                       </div>
                     ) : index === 2 ? (
                       <div className={styles.examMock}>
-                        <span>YOUR NEXT CHAPTER</span>
+                        <span>ONLINE EXAMINATION</span>
                         <strong>
-                          Think clearly.
+                          Questions, answers,
                           <br />
-                          Test confidently.
+                          and timed tests.
                         </strong>
                         <div>
                           <b>Question 08</b>
@@ -234,10 +231,10 @@ export function Portfolio() {
                       </div>
                     ) : (
                       <div className={styles.bankMock}>
-                        <span>EVERY DETAIL. ACCOUNTED FOR.</span>
+                        <span>BANKING MANAGEMENT</span>
                         <div className={styles.bankCard}>
                           <span>MJ / BANKING</span>
-                          <strong>Built on trust.</strong>
+                          <strong>Accounts & transfers.</strong>
                           <small>ATOMIC TRANSACTIONS · PRECISE BY DESIGN</small>
                         </div>
                       </div>
@@ -264,25 +261,33 @@ export function Portfolio() {
         </section>
         <section id="about" className={styles.about}>
           <div className={styles.portrait} data-reveal>
-            <Image src="/mikul-jain.jpg" alt="Mikul Jain" width={1024} height={1014} />
-            <span>THE PERSON BEHIND THE PIXELS</span>
+            <Image
+              src="/images/mikul-hackathon-award.jpg"
+              alt="Mikul Jain receiving the HackDay second-place award at AITR"
+              width={1024}
+              height={1014}
+            />
+            <span>HACKDAY · 2ND POSITION</span>
           </div>
           <div className={styles.aboutCopy} data-reveal>
-            <p className={styles.eyebrow}>A LITTLE ABOUT ME</p>
+            <p className={styles.eyebrow}>ABOUT ME</p>
             <h2>
-              Curious by nature.
+              Computer Science
               <br />
-              <span>Builder by choice.</span>
+              <span>at AITR, Indore.</span>
             </h2>
             <p>
-              I’m a Computer Science student at AITR, Indore. I like understanding how things work,
-              asking better questions, and turning messy problems into something people can actually
-              use.
+              I’m studying B.Tech in Computer Science &amp; Engineering at Acropolis Institute of
+              Technology and Research, Indore, with an 8.22 CGPA.
             </p>
             <p>
-              My work moves between React interfaces, Python backends, databases, and experiments
-              with AI. Away from the screen, you’ll find me following cricket, exploring a trail, or
-              getting lost in a good film.
+              I work with React, Next.js, Node.js, Python, and MySQL. My projects include
+              HealthDost, a civic issue reporting system, an examination platform, and a banking
+              management system.
+            </p>
+            <p>
+              Outside development, I enjoy cricket, football, hiking, rafting, films, reading, and
+              music.
             </p>
             <div className={styles.aboutFacts}>
               <div>
@@ -304,37 +309,7 @@ export function Portfolio() {
             </a>
           </div>
         </section>
-        <section className={styles.approach}>
-          <div data-reveal>
-            <p className={styles.eyebrow}>HOW I THINK</p>
-            <h2>
-              Good software starts
-              <br />
-              with paying attention.
-            </h2>
-          </div>
-          <div className={styles.principles}>
-            {[
-              [
-                "Understand first.",
-                "Start with the person using it. Find the friction before choosing the framework.",
-              ],
-              [
-                "Build with intention.",
-                "Clear interfaces, considered data models, and small details that make a difference.",
-              ],
-              [
-                "Keep getting better.",
-                "Ship, listen, and refine. There is always something new worth learning.",
-              ],
-            ].map(([title, copy]) => (
-              <div key={title} data-reveal>
-                <h3>{title}</h3>
-                <p>{copy}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Journey />
         <Contact />
       </main>
       <footer className={styles.footer}>

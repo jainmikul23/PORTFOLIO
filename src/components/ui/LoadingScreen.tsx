@@ -56,15 +56,15 @@ export function LoadingScreen() {
       </div>
       <div className={styles.center}>
         <p>
-          A little thought.
+          Mikul Jain
           <br />
-          In every detail.
+          Portfolio
         </p>
         <span ref={number}>000</span>
       </div>
       <div className={styles.bottom}>
-        <span>PREPARING THE EXPERIENCE</span>
-        <span>WELCOME IN.</span>
+        <span>LOADING</span>
+        <span>PROJECTS & ACHIEVEMENTS</span>
       </div>
       <div ref={line} className={styles.loadingBar} />
     </div>

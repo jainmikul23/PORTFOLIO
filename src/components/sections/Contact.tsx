@@ -102,11 +102,10 @@ export const Contact: React.FC = () => {
         <div className={styles.sectionHeader}>
           <span className="label-caps">GET IN TOUCH</span>
           <h2 className={styles.sectionTitle}>
-            Let&apos;s build something{" "}
-            <span className={styles.accentText}>exceptional together.</span>
+            Contact <span className={styles.accentText}>me.</span>
           </h2>
           <p className={styles.sectionSubtitle}>
-            Whether you have an opening for a Full Stack Developer, want to discuss systems architecture, or collaborate on high-impact products — my inbox is open.
+            For internships, full stack development roles, or project enquiries, email me or use the form below.
           </p>
         </div>
 
@@ -116,7 +115,7 @@ export const Contact: React.FC = () => {
             <div className={styles.channelsCard}>
               <h3 className={styles.channelsHeading}>Direct Channels</h3>
               <p className={styles.channelsDesc}>
-                Open to full-stack engineering roles, software engineering internships, and product architecture discussions.
+                You can reach me by email, LinkedIn, or GitHub.
               </p>
 
               <div className={styles.channelButtons}>
@@ -185,7 +184,7 @@ export const Contact: React.FC = () => {
 
               <div className={styles.privacyNotice}>
                 <ShieldCheck size={16} className={styles.shieldIcon} />
-                <span>Open to internships, roles, and thoughtful collaborations</span>
+                <span>Open to internships and full stack development roles</span>
               </div>
             </div>
           </div>

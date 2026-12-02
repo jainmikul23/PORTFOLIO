@@ -5,34 +5,26 @@ import Image from "next/image";
 import styles from "./Journey.module.css";
 import { profile } from "@/content/profile";
 import { GraduationCap, Users, Sparkles, Calendar, Award, ExternalLink } from "lucide-react";
-import { useSectionDisappear } from "@/hooks/useCinematicScrollDisappear";
 
 const getCategoryIcon = (category: string) => {
-  if (category.includes("Academic")) return <GraduationCap size={20} className={styles.headerIcon} />;
+  if (category.includes("Academic"))
+    return <GraduationCap size={20} className={styles.headerIcon} />;
   if (category.includes("Hackathon")) return <Award size={20} className={styles.headerIcon} />;
   if (category.includes("Collaborative")) return <Users size={20} className={styles.headerIcon} />;
   return <Sparkles size={20} className={styles.headerIcon} />;
 };
 
 export const Journey: React.FC = () => {
-  const { containerRef, headerRef } = useSectionDisappear<HTMLElement>();
-
   return (
-    <section
-      id="journey"
-      ref={containerRef}
-      className={styles.journeySection}
-      aria-label="Journey & Milestones"
-    >
+    <section id="journey" className={styles.journeySection} aria-label="Journey & Milestones">
       <div className={styles.container}>
-        <div ref={headerRef} className={styles.sectionHeader}>
-          <span className="label-caps">Chapter 06 &bull; The Story So Far</span>
+        <div className={styles.sectionHeader}>
+          <span className="label-caps">EDUCATION &amp; ACHIEVEMENTS</span>
           <h2 className={styles.sectionTitle}>
-            Academic trajectory &amp;{" "}
-            <span className={styles.accentText}>milestones.</span>
+            Hackathons &amp; <span className={styles.accentText}>certificates.</span>
           </h2>
           <p className={styles.sectionSubtitle}>
-            A chronological timeline of computer science education at AITR, hackathon recognitions, collaborative engineering projects, and independent technical development.
+            My education, hackathon results, and project milestones.
           </p>
         </div>
 
@@ -56,7 +48,7 @@ export const Journey: React.FC = () => {
 
               {/* Right Column: Narrative Card */}
               <div className={styles.cardCol}>
-                <div data-scroll-disappear className={styles.milestoneCard}>
+                <div className={styles.milestoneCard}>
                   <div className={styles.cardHeader}>
                     {getCategoryIcon(item.category)}
                     <h3 className={styles.milestoneTitle}>{item.title}</h3>
@@ -88,9 +80,9 @@ export const Journey: React.FC = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.linkedinLink}
-                        aria-label={`View verified LinkedIn post for ${item.title}`}
+                        aria-label={`View LinkedIn post for ${item.title}`}
                       >
-                        <span>View Verified Post</span>
+                        <span>View LinkedIn Post</span>
                         <ExternalLink size={13} />
                       </a>
                     </div>
