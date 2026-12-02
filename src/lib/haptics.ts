@@ -167,6 +167,13 @@ class HapticsEngine {
   }
 
   /**
+   * Scroll-settled card haptic (lighter, slightly wider throttle so fast scrolling feels rhythmic, not noisy)
+   */
+  public cardReveal() {
+    this.trigger("impact");
+  }
+
+  /**
    * Attach a global listener so all interactive elements automatically feel physical
    */
   public initGlobalListeners(): () => void {
@@ -179,7 +186,7 @@ class HapticsEngine {
       if (!target) return;
 
       const interactive = target.closest(
-        'button, a[role="button"], [data-haptic], input[type="submit"], input[type="button"], .ctaButton, [role="tab"]'
+        'button, a, [role="button"], [data-haptic], input[type="submit"], input[type="button"], .ctaButton, [role="tab"]'
       ) as HTMLElement | null;
 
       if (!interactive) return;

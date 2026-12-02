@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { gsap, initGSAP } from "@/lib/animations/gsap";
+import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
 import { haptic } from "@/lib/haptics";
 import { profile } from "@/content/profile";
 import { Contact } from "./Contact";
@@ -50,12 +50,44 @@ export function Portfolio() {
           },
         });
         gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          gsap.from(el, {
-            y: 45,
-            opacity: 0,
-            duration: 1,
-            scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          revealOnScroll(el, { y: 45, duration: 1 });
+        });
+        gsap.utils.toArray<HTMLElement>(`.${styles.project}`).forEach((card, index) => {
+          revealOnScroll(card, {
+            y: 64,
+            scale: 0.96,
+            duration: 0.95,
+            delay: (index % 2) * 0.08,
+            start: "top 90%",
+            onEnter: () => haptic.cardReveal(),
           });
+
+          const artwork = card.querySelector(
+            `.${styles.projectVisual} > div:first-child`,
+          ) as HTMLElement | null;
+          if (artwork) {
+            gsap.fromTo(
+              artwork,
+              { y: 14 },
+              {
+                y: -14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1,
+                },
+              },
+            );
+          }
+        });
+        revealOnScroll(`.${styles.aboutFacts} > div`, {
+          trigger: `.${styles.aboutFacts}`,
+          y: 24,
+          duration: 0.85,
+          stagger: 0.12,
+          start: "top 90%",
         });
       }, root);
       return () => context.revert();
@@ -213,6 +245,8 @@ export function Portfolio() {
                   href={`/projects/${project.slug}`}
                   className={styles.projectLink}
                   aria-label={`Explore ${names[index]}`}
+                  data-haptic="heavy"
+                  onClick={() => haptic.heavy()}
                 >
                   <div className={`${styles.projectVisual} ${styles[`visual${index}`]}`}>
                     {index === 0 ? (

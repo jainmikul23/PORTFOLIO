@@ -1,9 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import styles from "./Journey.module.css";
 import { profile } from "@/content/profile";
+import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
+import { haptic } from "@/lib/haptics";
 import { GraduationCap, Users, Sparkles, Calendar, Award, ExternalLink } from "lucide-react";
 
 const getCategoryIcon = (category: string) => {
@@ -15,8 +17,67 @@ const getCategoryIcon = (category: string) => {
 };
 
 export const Journey: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    initGSAP();
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>(`.${styles.timelineItem}`).forEach((item) => {
+          const card = item.querySelector(`.${styles.milestoneCard}`);
+          const dot = item.querySelector(`.${styles.spineDot}`);
+          const period = item.querySelector(`.${styles.periodCol}`);
+
+          if (card) {
+            revealOnScroll(card, {
+              trigger: item,
+              y: 52,
+              scale: 0.97,
+              duration: 0.85,
+              start: "top 92%",
+              onEnter: () => haptic.selection(),
+            });
+          }
+
+          if (dot) {
+            revealOnScroll(dot, {
+              trigger: item,
+              y: 0,
+              scale: 0.35,
+              startOpacity: 0.4,
+              duration: 0.65,
+              ease: "back.out(1.7)",
+              start: "top 92%",
+            });
+          }
+
+          if (period) {
+            revealOnScroll(period, {
+              trigger: item,
+              y: 0,
+              x: -18,
+              duration: 0.75,
+              ease: "power2.out",
+              start: "top 92%",
+            });
+          }
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => media.revert();
+  }, []);
+
   return (
-    <section id="journey" className={styles.journeySection} aria-label="Journey & Milestones">
+    <section
+      ref={sectionRef}
+      id="journey"
+      className={styles.journeySection}
+      aria-label="Journey & Milestones"
+    >
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
           <span className="label-caps">EDUCATION &amp; ACHIEVEMENTS</span>

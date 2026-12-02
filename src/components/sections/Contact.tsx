@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./Contact.module.css";
 import { profile } from "@/content/profile";
+import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
 import { Send, Copy, Check, Mail, ShieldCheck, ExternalLink, RefreshCw } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 
 export const Contact: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -96,8 +98,35 @@ export const Contact: React.FC = () => {
     }
   };
 
+  useEffect(() => {
+    initGSAP();
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      const ctx = gsap.context(() => {
+        revealOnScroll([`.${styles.channelsCard}`, `.${styles.formCard}`], {
+          trigger: `.${styles.grid}`,
+          y: 44,
+          scale: 0.98,
+          duration: 0.85,
+          stagger: 0.14,
+          start: "top 92%",
+          onEnter: () => haptic.light(),
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => media.revert();
+  }, []);
+
   return (
-    <section id="contact" className={styles.contactSection} aria-label="Contact Mikul Jain">
+    <section
+      ref={sectionRef}
+      id="contact"
+      className={styles.contactSection}
+      aria-label="Contact Mikul Jain"
+    >
       <div className={styles.container}>
         <div className={styles.sectionHeader}>
           <span className="label-caps">GET IN TOUCH</span>
