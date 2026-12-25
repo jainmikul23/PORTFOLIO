@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
+import { LinkedInIcon, RelayBrandIcon } from "@/components/ui/BrandIcons";
 import { profile } from "@/content/profile";
 import { ScrollTitle } from "@/components/ui/ScrollTitle";
 import styles from "./Journey.module.css";
@@ -17,6 +17,10 @@ const aspectRatios: Record<string, string> = {
 export function Journey() {
   const viewer = useRef<HTMLDialogElement>(null);
   const [original, setOriginal] = useState<{ src: string; alt: string } | null>(null);
+  const openOriginal = (src: string, alt: string) => {
+    setOriginal({ src, alt });
+    viewer.current?.showModal();
+  };
 
   return (
     <section id="journey" className={styles.section} aria-labelledby="journey-title">
@@ -37,8 +41,17 @@ export function Journey() {
                 <div className={styles.actions}>
                   {link && (
                     <a href={link} target="_blank" rel="noopener noreferrer">
-                      {link.includes("linkedin.com") ? "View on LinkedIn" : "Open Relay Workspace"}
-                      <span aria-hidden="true">↗</span>
+                      {link.includes("linkedin.com") ? (
+                        <>
+                          <LinkedInIcon size={18} />
+                          View on LinkedIn
+                        </>
+                      ) : (
+                        <>
+                          <RelayBrandIcon />
+                          Open Relay Workspace
+                        </>
+                      )}
                     </a>
                   )}
                   {image && (
@@ -46,10 +59,7 @@ export function Journey() {
                       type="button"
                       aria-haspopup="dialog"
                       aria-label={`View original ${badge || title}`}
-                      onClick={() => {
-                        setOriginal({ src: image, alt: badge || title });
-                        viewer.current?.showModal();
-                      }}
+                      onClick={() => openOriginal(image, badge || title)}
                     >
                       View original
                     </button>
@@ -58,13 +68,16 @@ export function Journey() {
               )}
             </div>
             {image && (
-              <div
-                data-scroll-photo
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={`Enlarge ${badge || title}`}
                 className={styles.image}
                 style={{ aspectRatio: aspectRatios[image] ?? "4 / 3" }}
+                onClick={() => openOriginal(image, badge || title)}
               >
-                <ParticlePhoto src={image} alt={badge || title} />
-              </div>
+                <Image src={image} alt={badge || title} fill unoptimized />
+              </button>
             )}
           </article>
         ),

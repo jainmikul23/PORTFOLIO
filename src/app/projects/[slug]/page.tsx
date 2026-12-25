@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { KineticPrint } from "@/components/ui/KineticPrint";
+import { GitHubIcon } from "@/components/ui/BrandIcons";
+import { ProjectPreview } from "@/components/ui/ProjectPreview";
 import { profile } from "@/content/profile";
 import styles from "./page.module.css";
 
@@ -137,7 +138,7 @@ export async function generateMetadata({ params }: CaseStudyPageProps): Promise<
   const title = project.title;
   const description = studies[slug]?.intro ?? project.tagline;
   const url = `/projects/${slug}`;
-  const images = ["/mikul-jain.jpg"];
+  const images = [project.preview.src];
   return {
     title,
     description,
@@ -157,6 +158,7 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
   if (!project) notFound();
 
   const study = studies[slug];
+  const { live, github } = project.links;
   const next = projects[(index + 1) % projects.length];
   const notes = study?.notes ?? [
     ["The problem", project.problem],
@@ -184,19 +186,33 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
             </p>
             <h1>{study?.title ?? project.title}</h1>
             <p className={styles.intro}>{study?.intro ?? project.tagline}</p>
-            {project.links.live?.startsWith("https://") && (
+            <div className={styles.actions}>
               <a
                 className={styles.live}
-                href={project.links.live}
+                href={live ?? project.preview.src}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-haptic="impact"
               >
-                Open live project
+                {live ? "Open live project" : "View full screenshot"}
               </a>
-            )}
+              {github && github !== profile.links.github && (
+                <a href={github} target="_blank" rel="noopener noreferrer">
+                  <GitHubIcon /> View source
+                </a>
+              )}
+            </div>
           </div>
-          <KineticPrint slug={slug} className={styles.print} />
+          <a
+            className={styles.screenshot}
+            href={project.preview.src}
+            aria-label={`View full screenshot of ${study?.title ?? project.title}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-haptic="light"
+          >
+            <ProjectPreview preview={project.preview} priority />
+          </a>
         </header>
         <dl className={styles.meta}>
           <div>
@@ -230,7 +246,7 @@ export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProp
               <p className={styles.label}>Next project</p>
               <p className={styles.nextTitle}>{studies[next.slug]?.title ?? next.title}</p>
             </div>
-            <KineticPrint slug={next.slug} className={styles.preview} />
+            <ProjectPreview preview={next.preview} className={styles.preview} />
           </Link>
         )}
         <footer className={styles.nav}>

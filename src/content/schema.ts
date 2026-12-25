@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const ProjectSchema = z.object({
   slug: z.string(),
+  preview: z.object({ src: z.string(), alt: z.string() }),
   title: z.string(),
   tagline: z.string(),
   problem: z.string(),
@@ -13,7 +14,7 @@ export const ProjectSchema = z.object({
   impact: z.string().optional(),
   links: z.object({
     github: z.string().optional(),
-    live: z.string().optional(),
+    live: z.string().url().startsWith("https://").optional(),
   }),
   highlights: z.array(z.string()),
 });

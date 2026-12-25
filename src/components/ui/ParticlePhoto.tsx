@@ -1,12 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { initGSAP, ScrollTrigger } from "@/lib/animations/gsap";
 import styles from "./ParticlePhoto.module.css";
 
 // This silhouette follows Mikul's 800 × 800 portrait in public/mikul-jain.jpg.
-// The fallback image and the particle texture share the same outline.
 const silhouette = `M114 800 Q106 735 126 690 Q132 658 172 632 L261 578
   Q272 570 277 547 Q284 529 307 515 L307 504 Q295 472 306 450
   Q309 443 317 448 Q304 416 319 389 Q325 369 344 366 L336 362
@@ -17,6 +16,7 @@ const silhouette = `M114 800 Q106 735 126 690 Q132 658 172 632 L261 578
 
 interface ParticlePhotoProps {
   src: string;
+  poster: string;
   alt: string;
   className?: string;
   position?: string;
@@ -52,7 +52,7 @@ void main() {
   vec2 cell = vec2(mod(i,grid.x), floor(i/grid.x));
   vec3 seed = hash(cell);
   vec3 noise = hash(cell + 18.19);
-  vec2 pos = (cell + .5 + (noise.xy - .5)*.50) / grid;
+  vec2 pos = (cell + .5 + (noise.xy - .5)*.77) / grid;
   vec2 uv = (pos - anchor)*crop + anchor;
   vec4 sampleColor = textureLod(photo, uv, 0.);
   if (sampleColor.a < .5) {
@@ -60,20 +60,22 @@ void main() {
     gl_PointSize = 1.;
     return;
   }
+  // Work in source coordinates so the denser ink stays on the face in both crops.
+  float face = 1. - smoothstep(.85, 1.12, length((uv - vec2(.49,.593)) / vec2(.119,.166)));
   float light = dot(sampleColor.rgb, vec3(.299,.587,.114));
-  float value = smoothstep(.06, 1., light);
-  float density = pow(1. - value * (portrait ? .88 : .995), 1.36);
+  float value = smoothstep(.035, 1., light);
+  float density = pow(1. - value * (portrait ? .84 : .97), 1.22);
   float alpha = 1.;
   float fleck = 0.;
   if (portrait) {
     // Keep the eyes and expression sharp as the right edge breaks apart.
     float shirt = smoothstep(.665,.785,uv.y);
     float glasses = smoothstep(.52,.56,uv.y) * (1.-smoothstep(.635,.69,uv.y));
-    float edge = smoothstep(.55 + .022*glasses - .028*shirt, .61 + .01*glasses + .08*shirt, uv.x);
+    float edge = smoothstep(.56 + .034*glasses - .03*shirt, .608 + .022*glasses + .08*shirt, uv.x);
     float hem = smoothstep(.87,1.,uv.y);
     float left = 1. - smoothstep(.17,.25,uv.x);
     float split = max(edge, max(hem,left));
-    fleck = split * pow(seed.y, 1.90);
+    fleck = split * pow(seed.y, 2.35);
     pos += vec2((.065 + .45*seed.x)*(1.-2.*left), (noise.z-.5)*.48) * fleck;
     alpha *= (1. - .42*split) * (1.- .7 * shirt * smoothstep(.64,.70,uv.x)) * (1. - smoothstep(.95,1.,uv.y)) * (1.-left);
     density += .30 * fleck;
@@ -83,7 +85,7 @@ void main() {
       float curl = sin(10.*pos.y + 3.*pos.x);
       float delay = max(0., .59 - .84*pos.x + .12*pos.y + .04*curl
         + .16*(noise.z-.5) - .15*fleck);
-      float flight = smoothstep(delay, delay + .49, departure);
+      float flight = smoothstep(delay, delay + .49, departure * (1. - .72*face*(1.-departure)));
       vec2 wind = vec2(.28 + .09*curl, .14 - .085*curl) + (seed.xy-.5)*vec2(.68,.48);
       pos += wind*flight;
       pos.y += .15*departure;
@@ -98,6 +100,8 @@ void main() {
   vec2 offset = delta - path*t;
   float force = (1.-smoothstep(.01,.225,length(offset))) * brush.z * (1.-.55*t);
   vec2 wind = seed.xy-.5;
+  // Let the brush lift individual grains, keeping the expression legible.
+  force *= mix(1., smoothstep(.88,1.,noise.z), face);
   pos += (offset*1.58 + wind*.42) * force / aspect;
   pos += vec2(.27*seed.y, .22*wind.x) * formation * (.16 + noise.z);
   float scattered = max(fleck,abs(force));
@@ -107,9 +111,12 @@ void main() {
        * (1.-smoothstep(.93,1.,pos.y));
   }
   float pitch = pixelSize.x / grid.x;
-  float weight = mix(1., 1.45, scattered * noise.z);
-  gl_PointSize = pitch * (1.55*sqrt(density) + .04) * weight;
-  ink = vec3(.035 + .48*value*value, seed.z, alpha);
+  float weight = 1. + 1.65*scattered*noise.z;
+  // More overlap and lighter ink resolve skin tones without a photographic layer.
+  float fine = face * (1. - min(1.,scattered));
+  float radius = mix(1.55*sqrt(density) + .04, 1.93 - .41*value, fine);
+  gl_PointSize = pitch * radius * weight;
+  ink = vec3(.035 + mix(.46*value*value, .89*value, fine), seed.z, alpha);
   gl_Position = vec4(pos * vec2(2.,-2.) + vec2(-1.,1.), 0., 1.);
 }`;
 
@@ -163,6 +170,7 @@ function maskedPortrait(image: HTMLImageElement) {
 
 export function ParticlePhoto({
   src,
+  poster,
   alt,
   className = "",
   priority = false,
@@ -171,23 +179,23 @@ export function ParticlePhoto({
   position = cutout ? "49% 100%" : "50% 50%",
 }: ParticlePhotoProps) {
   const container = useRef<HTMLDivElement>(null);
-  const fallback = useRef<HTMLImageElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
-  const clipId = useId().replace(/:/g, "");
   const [x = "50%", y = "50%"] = position.split(" ");
 
   useEffect(() => {
     const root = container.current;
-    const image = fallback.current;
     const canvas = surface.current;
-    if (!root || !image || !canvas) return;
+    if (!root || !canvas) return;
+    // The photograph is only a texture. Show a still rendered by the same
+    // particle shader during loading and on devices without WebGL.
+    const image = new window.Image();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     let dispose: (() => void) | undefined;
     let wake: (() => void) | undefined;
 
     function start() {
-      if (!root || !canvas || !image || !visible || !image.complete || !image.naturalWidth) return;
+      if (!root || !canvas || !visible || !image.complete || !image.naturalWidth) return;
       if (dispose) {
         wake?.();
         return;
@@ -283,13 +291,15 @@ export function ParticlePhoto({
         const w = root.clientWidth,
           h = root.clientHeight;
         if (!w || !h) return;
-        // Supersample small dots even on non-Retina screens, with a bounded pixel budget.
-        const scale = Math.min(cutout ? 3 : 2, (cutout ? 1800 : 1200) / Math.max(w, h));
+        // Resolve subpixel grains even on low-DPI displays. Limit large canvases
+        // and keep the same grid through each gesture so no particles pop in.
+        const longest = Math.max(w, h);
+        const scale = Math.min(2 * Math.max(window.devicePixelRatio, 1), 3840 / longest);
         canvas.width = Math.round(w * scale);
         canvas.height = Math.round(h * scale);
         gl.viewport(0, 0, canvas.width, canvas.height);
         const ratio = image.naturalWidth / image.naturalHeight;
-        const pitch = Math.max(cutout ? 1.58 : 1.35, Math.max(w, h) / (cutout ? 320 : 430));
+        const pitch = Math.max(window.devicePixelRatio > 1 ? 0.82 : 0.94, longest / 800);
         const cols = Math.ceil(w / pitch),
           rows = Math.ceil(h / pitch);
         count = cols * rows;
@@ -338,7 +348,9 @@ export function ParticlePhoto({
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
-      if (visible) start();
+      if (!visible) return;
+      if (!image.src) image.src = src;
+      else start();
     });
     const lost = (event: Event) => {
       event.preventDefault();
@@ -360,31 +372,15 @@ export function ParticlePhoto({
 
   return (
     <div className={`${styles.photo} ${className}`} ref={container} data-haptic="light">
-      {cutout && (
-        <svg width="0" height="0" aria-hidden="true">
-          <defs>
-            <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-              <path d={silhouette} transform="scale(.00125)" />
-            </clipPath>
-          </defs>
-        </svg>
-      )}
       <Image
-        className={`${styles.fallback} ${cutout ? styles.cutout : ""}`}
+        className={styles.fallback}
         alt={alt}
-        src={src}
-        ref={fallback}
-        width={800}
-        height={800}
+        src={poster}
+        width={960}
+        height={960}
         unoptimized
         draggable={false}
         priority={priority}
-        style={{
-          objectPosition: position,
-          transformOrigin: position,
-          transform: cutout ? `translate(-${x},-${y}) scale(${zoom})` : `scale(${zoom})`,
-          ...(cutout && { left: x, top: y, clipPath: `url(#${clipId})` }),
-        }}
       />
       <canvas ref={surface} aria-hidden="true" />
     </div>

@@ -5,7 +5,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { gsap, initGSAP, entryRange } from "@/lib/animations/gsap";
 import { profile } from "@/content/profile";
-import { KineticPrint } from "@/components/ui/KineticPrint";
+import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
+import { ProjectPreview } from "@/components/ui/ProjectPreview";
 import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
 import { Contact } from "./Contact";
 import { ScrollTitle } from "@/components/ui/ScrollTitle";
@@ -110,11 +111,16 @@ function Location() {
 function SocialLinks() {
   return (
     <div className={styles.socials}>
-      <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
-        GitHub <Arrow />
+      <a href={profile.links.github} aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+        <GitHubIcon size={22} /> <span>GitHub</span>
       </a>
-      <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
-        LinkedIn <Arrow />
+      <a
+        href={profile.links.linkedin}
+        aria-label="LinkedIn"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <LinkedInIcon size={22} /> <span>LinkedIn</span>
       </a>
     </div>
   );
@@ -154,6 +160,7 @@ function Hero() {
             priority
             cutout
             src="/mikul-jain.jpg"
+            poster="/particles-portrait.jpg"
             alt="Mikul Jain wearing sunglasses"
           />
         )}
@@ -240,31 +247,45 @@ function Work() {
             category: "Web app",
             summary: project.tagline,
           };
+          const study = `/projects/${project.slug}`;
+          const live = project.links.live;
           return (
             <article className={styles.project} key={project.slug}>
               <Link
-                href={`/projects/${project.slug}`}
-                aria-label={`Explore ${meta.name}`}
-                className={styles.projectLink}
+                className={styles.previewLink}
+                href={live ?? study}
+                target={live ? "_blank" : undefined}
+                rel={live ? "noopener noreferrer" : undefined}
+                aria-label={live ? `Open ${meta.name} live site` : `Read ${meta.name} case study`}
                 data-haptic="medium"
               >
-                <div className={styles.visual}>
+                <div className={styles.caption}>
                   <span>
                     0{index + 1} / {meta.category}
                   </span>
-                  <div className={styles.print}>
-                    <KineticPrint slug={project.slug} />
-                  </div>
+                  <span>
+                    {live ? "Live site" : "Case study"} <Arrow />
+                  </span>
                 </div>
-                <div className={styles.projectInfo}>
-                  <h3>
-                    {meta.name}
-                    <Arrow />
-                  </h3>
-                  <p>{meta.summary}</p>
-                  <div className={styles.stack}>{project.stack.slice(0, 3).join("  /  ")}</div>
+                <div className={styles.visual} data-action={live ? "Visit" : "Read"}>
+                  <ProjectPreview preview={project.preview} />
                 </div>
               </Link>
+              <div className={styles.projectInfo}>
+                <h3>
+                  <Link
+                    href={study}
+                    aria-label={`Explore ${meta.name}`}
+                    className={styles.projectLink}
+                    data-haptic="medium"
+                  >
+                    {meta.name}
+                    <Arrow />
+                  </Link>
+                </h3>
+                <p>{meta.summary}</p>
+                <div className={styles.stack}>{project.stack.slice(0, 3).join("  /  ")}</div>
+              </div>
             </article>
           );
         })}
@@ -277,7 +298,11 @@ function About() {
   return (
     <section id="about" className={styles.about}>
       <div className={styles.photo} data-scroll-photo="portrait">
-        <ParticlePhoto src="/mikul-jain.jpg" alt="Mikul Jain outdoors by the water" />
+        <ParticlePhoto
+          src="/mikul-jain.jpg"
+          poster="/particles-pool.jpg"
+          alt="Mikul Jain outdoors by the water"
+        />
       </div>
       <div className={styles.aboutCopy} data-scroll-copy>
         <p className={styles.eyebrow}>02 &nbsp;/&nbsp; About me</p>
@@ -332,30 +357,20 @@ function animateSections() {
     });
   }
 
-  elements(`.${styles.visual}`).forEach((frame, index) => {
-    const print = frame.querySelector(`.${styles.print}`);
-    const angle = index % 2 ? -16 : 16;
+  // Move each preview as one flat surface and settle at its natural pixel size.
+  for (const frame of elements(`.${styles.visual}`)) {
     gsap.from(frame, {
-      scale: 0.86,
+      scale: 0.92,
+      yPercent: 9,
       opacity: 0.38,
       ease: "power1.out",
-      scrollTrigger: entryRange(frame, 59),
+      scrollTrigger: entryRange(frame.parentElement!, 48),
     });
-    gsap.fromTo(
-      print,
-      { yPercent: 8, rotation: -angle },
-      {
-        yPercent: -8,
-        rotation: angle,
-        ease: "none",
-        scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 0.32 },
-      },
-    );
-  });
+  }
 
   // Separate triggers let stacked mobile layouts enter one item at a time.
   for (const block of elements(`.${styles.projectInfo}, [data-scroll-copy], [data-scroll-row]`)) {
-    const lines = block.querySelectorAll(":scope > :not(h2, [data-scroll-photo])");
+    const lines = block.querySelectorAll(":scope > :not(h2)");
     gsap.from(lines, {
       y: 38,
       opacity: 0.12,
@@ -374,8 +389,6 @@ function animateSections() {
         scrollTrigger: entryRange(photo, 56),
       },
     );
-    // Keep the margins of certificates fully visible.
-    if (photo.dataset.scrollPhoto !== "portrait") continue;
     gsap.fromTo(
       photo.children,
       { scale: 1.15, yPercent: -6 },

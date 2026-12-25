@@ -68,8 +68,6 @@
 }
 
 .link [aria-hidden] {
-  display: inline-block;
-  font-size: 16px;
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -77,8 +75,8 @@
   text-decoration-color: currentColor;
 }
 
-.link:hover [aria-hidden] {
-  transform: translate(2px, -2px);
+.link:is(:hover, :focus-visible) [aria-hidden] {
+  transform: translateY(-2px);
 }
 
 .field {

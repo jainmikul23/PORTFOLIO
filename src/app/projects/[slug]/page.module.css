@@ -73,7 +73,7 @@
 }
 
 .hero {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
 }
 
@@ -103,7 +103,7 @@
 
 .hero h1 {
   margin: 24px 0;
-  font-size: clamp(52px, 7.1vw, 128px);
+  font-size: clamp(42px, 6.1vw, 110px);
   line-height: 0.96;
 }
 
@@ -121,27 +121,46 @@
   line-height: 1.55;
 }
 
-.live {
-  display: inline-block;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
   margin-top: 28px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.live {
   padding: 16px 24px;
   border-radius: 48px;
   background: #121212;
   color: #fff;
-  font-size: 14px;
-  font-weight: 500;
 }
 
 .live:hover {
   background: #363634;
 }
 
-.print,
+.screenshot {
+  display: block;
+  cursor: zoom-in;
+}
+
+.screenshot img,
 .preview {
   display: block;
+  width: 100%;
   height: auto;
-  overflow: visible;
-  pointer-events: auto;
+  border: 1px solid #12121226;
+  border-radius: 8px;
 }
 
 .meta {
@@ -204,8 +223,8 @@
 }
 
 .preview {
-  width: 16%;
-  margin-right: 4%;
+  width: 24%;
+  flex-shrink: 0;
 }
 
 @media (max-width: 800px) {
@@ -216,10 +235,6 @@
   }
   .hero h1 {
     font-size: clamp(44px, 12.2vw, 84px);
-  }
-  .print {
-    width: min(84%, 360px);
-    margin: auto;
   }
   .meta {
     grid-template-columns: 1fr;
@@ -238,9 +253,8 @@
     font-size: clamp(29px, 7.6vw, 48px);
   }
   .preview {
-    width: 22%;
-    margin: 0;
-    flex-shrink: 0;
+    width: 28%;
+    border-radius: 4px;
   }
 }
 
@@ -253,6 +267,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .hero > div,
+  .screenshot,
   .meta {
     animation: rise 0.75s var(--ease) backwards;
   }
@@ -278,24 +293,15 @@
   .live:active {
     transform: scale(0.97);
   }
-  @keyframes turn {
-    from {
-      transform: translateY(-5%) rotate(-14deg) scale(0.9);
-    }
-    to {
-      transform: translateY(5%) rotate(14deg) scale(1);
-    }
+  .screenshot img {
+    transition: transform 0.5s var(--ease);
+  }
+  .screenshot:is(:hover, :focus-visible) img {
+    transform: translateY(-4px);
   }
 
   @supports (animation-timeline: view()) {
-    .print,
-    .preview {
-      animation: turn linear both;
-      animation-timeline: view();
-    }
-    .preview {
-      animation-range: entry 0% entry 100%;
-    }
+    .preview,
     .notes li {
       animation: rise linear both;
       animation-timeline: view();

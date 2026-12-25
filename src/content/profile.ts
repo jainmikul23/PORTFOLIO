@@ -73,6 +73,10 @@ export const rawProfile = {
   projects: [
     {
       slug: "relay-workspace",
+      preview: {
+        src: "/projects/relay-workspace.png",
+        alt: "Relay home with shortcuts to the code editor and data analysis workspace",
+      },
       title: "Relay Workspace: Browser IDE & Python Notebooks",
       tagline:
         "In-browser engineering workspace for Monaco code editing, live HTML previews, Jupyter notebooks, and CSV analysis — used to clear Round 1 internship selection for Quantnexaai × GoG.",
@@ -100,6 +104,10 @@ export const rawProfile = {
     },
     {
       slug: "healthdost",
+      preview: {
+        src: "/projects/healthdost.png",
+        alt: "HealthDost home with agent, patient and AI assistant options",
+      },
       title: "HealthDost: Rural AI Healthcare",
       tagline:
         "Health-tech single-page app engineered for rural India with limited physical healthcare access.",
@@ -126,6 +134,10 @@ export const rawProfile = {
     },
     {
       slug: "civic-issue-system",
+      preview: {
+        src: "/projects/civic-issue-system.png",
+        alt: "Civic Issue Portal with options to report or track a complaint in Indore",
+      },
       title: "Crowdsourced Civic Issue Reporting and Resolution System",
       tagline:
         "Municipal grievance pipeline with transparent tracking from citizen reporting to administrative verification.",
@@ -141,7 +153,8 @@ export const rawProfile = {
       impact:
         "Designed for municipal accountability across citizen reporting and authority resolution stages.",
       links: {
-        github: "https://github.com/jainmikul23",
+        live: "https://minor-project-t1cf.onrender.com/",
+        github: "https://github.com/jainmikul23/Minor-project",
       },
       highlights: [
         "Transparent 5-stage issue resolution state machine",
@@ -152,6 +165,10 @@ export const rawProfile = {
     },
     {
       slug: "online-examination-system",
+      preview: {
+        src: "/projects/online-examination-system.png",
+        alt: "Timed software engineering exam with a multiple-choice question and navigator",
+      },
       title: "Online Examination System",
       tagline:
         "Structured assessment platform with formal SRS documentation and synchronized timer engine.",
@@ -175,6 +192,10 @@ export const rawProfile = {
     },
     {
       slug: "banking-management-system",
+      preview: {
+        src: "/projects/banking-management-system.png",
+        alt: "Atheria Reserve banking portal with account opening and sign-in options",
+      },
       title: "Banking Management System",
       tagline:
         "Core relational banking engine with atomic ledger transfers and 3D glassmorphic dashboard.",
@@ -188,7 +209,8 @@ export const rawProfile = {
       stack: ["Python", "Django", "MySQL", "Three.js", "CSS Modules"],
       role: "Backend & Database Architect",
       links: {
-        github: "https://github.com/jainmikul23",
+        live: "https://atheria-reserve.vercel.app/",
+        github: "https://github.com/jainmikul23/BANKING-SYSTEM",
       },
       highlights: [
         "Atomic database transactions preventing race conditions during ledger transfers",

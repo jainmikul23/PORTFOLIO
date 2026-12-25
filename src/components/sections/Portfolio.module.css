@@ -186,7 +186,7 @@
 .eyebrow,
 .discover,
 .stack,
-.visual > span,
+.caption,
 .toolkit dt,
 .loading {
   text-transform: uppercase;
@@ -287,7 +287,13 @@
   gap: clamp(20px, 2.4vw, 48px);
 }
 .socials a {
-  gap: 3px;
+  gap: 7px;
+}
+.socials img {
+  transition: transform 0.34s var(--ease);
+}
+.socials a:is(:hover, :focus-visible) img {
+  transform: translateY(-2px);
 }
 .discover {
   gap: 12px;
@@ -428,39 +434,38 @@
 .project:first-child {
   grid-column: span 2;
 }
-.projectLink {
+.previewLink {
   display: block;
 }
-.visual {
-  background: #eaeae7;
-  position: relative;
-  aspect-ratio: 1.58;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.visual > span {
-  position: absolute;
-  left: 4%;
-  top: 6%;
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 14px;
 }
-.print {
-  position: absolute;
-  inset: 13% 12% 8%;
+.caption > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #121212;
 }
-.print > svg {
-  transition: scale 0.9s var(--ease);
-  stroke: currentColor;
+.visual {
+  position: relative;
+  background: #eaeae7;
+  border: 1px solid #12121226;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.4s var(--ease);
 }
-.project:nth-child(1) .visual,
-.project:nth-child(3) .visual,
-.project:nth-child(4) .visual {
-  background: #171717;
-  color: #f8f8f6;
+.visual img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
-.projectLink:hover .print > svg {
-  scale: 1.07;
+.previewLink:is(:hover, :focus-visible) .visual {
+  border-color: #12121280;
 }
 .projectInfo {
   padding: 26px 0 0;
@@ -469,11 +474,13 @@
   font-size: clamp(24px, 2.55vw, 52px);
   line-height: 1.1;
   font-weight: 550;
+  letter-spacing: -0.06em;
+}
+.projectLink {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  letter-spacing: -0.06em;
 }
 .projectInfo .arrow {
   font-size: 0.68em;
@@ -481,7 +488,7 @@
     color 0.3s,
     rotate 0.45s var(--ease);
 }
-.projectLink:hover .arrow {
+.projectLink:is(:hover, :focus-visible) .arrow {
   color: var(--accent);
   rotate: 0deg;
 }
@@ -545,7 +552,7 @@
   justify-self: end;
 }
 @media (min-width: 821px) {
-  .project:first-child .projectLink {
+  .project:first-child {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
     gap: 6vw;
@@ -594,14 +601,6 @@
     max-width: 530px;
     width: 100%;
     margin: auto;
-  }
-  .project:nth-child(even) .visual {
-    background: #eaeae7;
-    color: #121212;
-  }
-  .project:nth-child(odd) .visual {
-    background: #171717;
-    color: #f8f8f6;
   }
 }
 @media (max-width: 760px), (max-width: 900px) and (max-aspect-ratio: 4/5) {
@@ -708,11 +707,20 @@
   .projectInfo p {
     font-size: 15px;
   }
-  .visual > span {
-    font-size: 9px;
+  .caption {
+    font-size: 10px;
+    margin-bottom: 11px;
   }
-  .print {
-    inset: 17% 9% 7%;
+}
+@media (max-width: 450px) {
+  .heroBottom .socials {
+    gap: 0;
+  }
+  .heroBottom .socials a {
+    width: 41px;
+  }
+  .heroBottom .socials span {
+    display: none;
   }
 }
 @media (max-width: 374px) {
@@ -722,8 +730,7 @@
   .navContact {
     padding: 10px;
   }
-  .navContact .arrow,
-  .socials .arrow {
+  .navContact .arrow {
     display: none;
   }
   .heroActions {
@@ -756,7 +763,7 @@
     cursor: none;
   }
   .visual[data-tracking]:after {
-    content: "View";
+    content: attr(data-action);
     position: absolute;
     display: grid;
     place-items: center;

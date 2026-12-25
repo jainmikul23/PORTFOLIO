@@ -15,6 +15,7 @@ test("switches between the particle portrait and glass orbit, then opens a case 
     "true",
   );
   await expect(page.locator("#art [data-painted]")).toBeVisible();
+  await expect(page.getByAltText("Mikul Jain wearing sunglasses")).toHaveCSS("opacity", "0");
   await page.getByRole("button", { name: "Orbit", exact: true }).click();
   const pauseBtn = page.getByRole("button", { name: "Pause", exact: true });
   await expect(pauseBtn).toBeVisible({ timeout: 12000 });
@@ -39,15 +40,64 @@ test("keeps content and navigation available with reduced motion", async ({ page
   await expect(page.getByLabel("Your Name", { exact: true })).toBeInViewport();
 });
 
+test("each UI preview opens the correct demo or case study", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const projects = [
+    ["relay-workspace", "https://relay-workspace.parthnagar.dev/"],
+    ["healthdost", "/projects/healthdost"],
+    ["civic-issue-system", "https://minor-project-t1cf.onrender.com/"],
+    ["online-examination-system", "/projects/online-examination-system"],
+    ["banking-management-system", "https://atheria-reserve.vercel.app/"],
+  ] as const;
+  await expect(page.locator("#projects canvas")).toHaveCount(0);
+  for (const [slug, destination] of projects) {
+    const screenshot = page.locator(`#projects img[src="/projects/${slug}.png"]`);
+    await screenshot.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => screenshot.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThanOrEqual(1600);
+    const link = page.locator(`#projects a:has(img[src="/projects/${slug}.png"])`);
+    await expect(link).toHaveAttribute("href", destination);
+    if (destination.startsWith("https")) await expect(link).toHaveAttribute("target", "_blank");
+    await expect(page.locator(`#projects h3 a[href="/projects/${slug}"]`)).toHaveCount(1);
+  }
+  await page.getByRole("link", { name: "Read HealthDost case study" }).click();
+  await expect(
+    page.getByRole("link", { name: "View full screenshot", exact: true }),
+  ).toHaveAttribute("href", "/projects/healthdost.png");
+  await expect(page.locator("main header img")).toHaveAttribute("src", "/projects/healthdost.png");
+});
+
+test("the social links use the branded assets", async ({ page }) => {
+  await page.goto("/");
+  for (const area of ["#hero", "#contact", "footer"]) {
+    await expect(page.locator(`${area} a[href*="github.com"] img`)).toHaveAttribute(
+      "src",
+      "/brands/github-white.svg",
+    );
+    await expect(page.locator(`${area} a[href*="linkedin.com"] img`)).toHaveAttribute(
+      "src",
+      "/brands/linkedin.png",
+    );
+  }
+});
+
 test("restores every original achievement image", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#journey canvas")).toHaveCount(0);
   for (const image of [
     "codespire-top10.jpg",
     "kriyeta-finalist.jpg",
     "mikul-hackathon-award.jpg",
     "quantnexaai-intern-round1.jpg",
   ]) {
-    await expect(page.locator(`#journey img[src*="${image}"]`)).toHaveCount(1);
+    const photo = page.locator(`#journey img[src="/images/${image}"]`);
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveCSS("object-fit", "contain");
+    await expect
+      .poll(() => photo.evaluate((el: HTMLImageElement) => el.naturalWidth))
+      .toBeGreaterThan(0);
   }
   await page.getByRole("button", { name: /View original HackDay/ }).click();
   const viewer = page.getByRole("dialog");
@@ -56,7 +106,7 @@ test("restores every original achievement image", async ({ page }) => {
   await expect(viewer).toBeHidden();
 });
 
-test("shows a readable portrait even when WebGL is unavailable", async ({ page }) => {
+test("shows a still of the particles even when WebGL is unavailable", async ({ page }) => {
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
     Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
@@ -67,6 +117,7 @@ test("shows a readable portrait even when WebGL is unavailable", async ({ page }
   });
   await page.goto("/");
   const portrait = page.getByAltText("Mikul Jain wearing sunglasses");
+  await expect(portrait).toHaveAttribute("src", "/particles-portrait.jpg");
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveCSS("opacity", "1");
   await expect(page.getByRole("link", { name: "Explore my work" })).toBeEnabled();

@@ -89,10 +89,14 @@
 }
 
 .image {
+  position: relative;
   width: 100%;
-  overflow: hidden;
+  padding: 0;
   align-self: center;
-  background: #ebebe9;
+}
+
+.section button.image {
+  cursor: zoom-in;
 }
 
 .actions {
@@ -119,13 +123,12 @@
   transition: text-decoration-color 0.25s;
 }
 
-.actions span {
-  font-size: 16px;
+.actions a [aria-hidden] {
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.actions a:hover span {
-  transform: translate(2px, -2px);
+.actions a:is(:hover, :focus-visible) [aria-hidden] {
+  transform: translateY(-2px);
 }
 
 .actions a:hover,
@@ -160,6 +163,7 @@
   width: 100%;
 }
 
+.image img,
 .original img {
   object-fit: contain;
 }

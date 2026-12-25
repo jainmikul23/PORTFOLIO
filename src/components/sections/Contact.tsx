@@ -2,12 +2,18 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
+import { GitHubIcon, GmailIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { ScrollTitle } from "@/components/ui/ScrollTitle";
 import { haptic } from "@/lib/haptics";
 import styles from "./Contact.module.css";
 
 const { email, linkedin, github } = profile.links;
 const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
+const contactLinks = [
+  { label: "Gmail", href: gmail, Icon: GmailIcon },
+  { label: "LinkedIn", href: linkedin, Icon: LinkedInIcon },
+  { label: "GitHub", href: github, Icon: GitHubIcon },
+];
 const emptyForm = { name: "", email: "", message: "", company: "" };
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -101,11 +107,7 @@ export function Contact() {
           <CopyButton value={email} label="Copy email" />
         </div>
         <div className={styles.links}>
-          {[
-            ["Gmail", gmail],
-            ["LinkedIn", linkedin],
-            ["GitHub", github],
-          ].map(([label, href]) => (
+          {contactLinks.map(({ label, href, Icon }) => (
             <a
               key={label}
               className={styles.link}
@@ -113,8 +115,8 @@ export function Contact() {
               target="_blank"
               rel="noopener noreferrer"
             >
+              <Icon size={20} />
               {label}
-              <span aria-hidden="true">↗</span>
             </a>
           ))}
         </div>
@@ -138,7 +140,8 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Open in Gmail <span aria-hidden="true">↗</span>
+                <GmailIcon size={20} />
+                Open in Gmail
               </a>
               <a className={styles.link} href={mailto}>
                 Open mail app
@@ -222,7 +225,8 @@ export function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Open in Gmail directly <span aria-hidden="true">↗</span>
+                  <GmailIcon size={20} />
+                  Open in Gmail directly
                 </a>
               </div>
             )}

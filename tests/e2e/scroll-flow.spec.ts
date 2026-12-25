@@ -1,30 +1,28 @@
 import { expect, test } from "@playwright/test";
 
-test("the artwork follows the scroll position and reverses on the way back", async ({ page }) => {
+test("project previews settle flat and reverse their entrance on the way back", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/lenis/);
-  const art = page.locator("#projects article").first().locator("svg").first().locator("..");
-  const rotation = () =>
-    art.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).b);
-  const center = await art.evaluate((el) => {
-    const frame = el.parentElement!.getBoundingClientRect();
-    return scrollY + frame.top + frame.height / 2;
-  });
+  const preview = page.locator("#projects article a:has(img)").first();
+  const frame = preview.locator("img").locator("..");
+  const scale = () =>
+    frame.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
+  const top = await preview.evaluate((el) => scrollY + el.getBoundingClientRect().top);
   const scroll = (portion: number) =>
-    page.evaluate(
-      ([y, offset]) => window.scrollTo(0, y! - innerHeight * offset!),
-      [center, portion],
-    );
+    page.evaluate(([y, offset]) => window.scrollTo(0, y! - innerHeight * offset!), [top, portion]);
 
-  await scroll(0.8);
-  await expect.poll(rotation).toBeLessThan(-0.04);
-  await scroll(0.2);
-  await expect.poll(rotation).toBeGreaterThan(0.04);
-  await scroll(0.8);
-  await expect.poll(rotation).toBeLessThan(-0.04);
+  await scroll(0.92);
+  await expect.poll(scale).toBeLessThan(0.96);
+  await scroll(0.35);
+  await expect.poll(scale).toBeGreaterThan(0.999);
+  await expect(frame.locator("img")).toHaveCSS("transform", "none");
+  await scroll(0.92);
+  await expect.poll(scale).toBeLessThan(0.96);
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(art).toHaveCSS("transform", "none");
+  await expect(frame).toHaveCSS("transform", "none");
   await expect(page.locator("#projects h2 span").first()).toHaveCSS("transform", "none");
 });
 
