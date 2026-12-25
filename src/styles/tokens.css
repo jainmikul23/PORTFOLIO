@@ -38,7 +38,7 @@
   /* Fonts */
   --font-primary: var(--font-space-grotesk), "Space Grotesk", sans-serif;
   --font-body: var(--font-inter), "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-editorial: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-editorial: Georgia, serif;
   --font-mono: "JetBrains Mono", Menlo, Consolas, monospace;
 
   /* Radii */
@@ -109,34 +109,34 @@
   --shadow-accent: 0 8px 24px rgba(53, 88, 109, 0.2);
 }
 
-/* Shared Glass Orbit Core palette: ivory, sand, sage, teal, titanium & ink. */
+/* Portfolio paper and ink */
 :root,
 [data-theme="light"],
 [data-theme="dark"] {
-  --bg-primary: #faf8f5;
-  --bg-secondary: #efeae0;
+  --bg-primary: #f8f8f6;
+  --bg-secondary: #eaeae7;
   --bg-card: #ffffff;
   --bg-card-hover: #f5f1e8;
-  --bg-section-primary: #faf8f5;
-  --bg-section-secondary: #efeae0;
-  --bg-overlay-badge: rgba(250, 248, 245, 0.94);
-  --bg-channel-btn: rgba(20, 19, 15, 0.03);
-  --bg-channel-btn-hover: rgba(15, 61, 62, 0.08);
-  --text-main: #14130f;
-  --text-muted: #4a473e;
-  --text-dim: #5e5a4f;
-  --accent-primary: #0f3d3e;
-  --accent-secondary: #4e6e5d;
-  --accent-success: #0f3d3e;
-  --accent-glow: rgba(15, 61, 62, 0.14);
-  --stroke: rgba(20, 19, 15, 0.11);
-  --stroke-hi: rgba(20, 19, 15, 0.22);
-  --stroke-accent: rgba(15, 61, 62, 0.35);
-  --glass: rgba(250, 248, 245, 0.78);
-  --glass-panel: rgba(250, 248, 245, 0.88);
+  --bg-section-primary: #f8f8f6;
+  --bg-section-secondary: #eaeae7;
+  --bg-overlay-badge: rgba(248, 248, 246, 0.94);
+  --bg-channel-btn: rgba(18, 18, 18, 0.03);
+  --bg-channel-btn-hover: rgba(18, 18, 18, 0.08);
+  --text-main: #121212;
+  --text-muted: #50504c;
+  --text-dim: #595958;
+  --accent-primary: #121212;
+  --accent-secondary: #444;
+  --accent-success: #121212;
+  --accent-glow: rgba(18, 18, 18, 0.14);
+  --stroke: rgba(18, 18, 18, 0.11);
+  --stroke-hi: rgba(18, 18, 18, 0.22);
+  --stroke-accent: rgba(18, 18, 18, 0.35);
+  --glass: rgba(248, 248, 246, 0.78);
+  --glass-panel: rgba(248, 248, 246, 0.88);
   --glass-hi: rgba(255, 255, 255, 0.94);
-  --shadow-card: 0 14px 40px -20px rgba(20, 19, 15, 0.14);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 30px rgba(20, 19, 15, 0.08);
+  --shadow-card: 0 14px 40px -20px rgba(18, 18, 18, 0.14);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 30px rgba(18, 18, 18, 0.08);
   --ink-950: var(--bg-primary);
   --bone: var(--text-main);
   --stone: var(--text-muted);

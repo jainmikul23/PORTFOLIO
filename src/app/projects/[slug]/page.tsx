@@ -1,308 +1,246 @@
-import React from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import styles from "./page.module.css";
+import { KineticPrint } from "@/components/ui/KineticPrint";
 import { profile } from "@/content/profile";
-import { Glass } from "@/components/ui/Glass";
-import { Chip } from "@/components/ui/Chip";
-import { Button } from "@/components/ui/Button";
-import { RelayBrandIcon } from "@/components/ui/BrandIcons";
-import { ArrowLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
+import styles from "./page.module.css";
 
 interface CaseStudyPageProps {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return profile.projects.map((project) => ({
-    slug: project.slug,
-  }));
+interface Study {
+  title: string;
+  intro: string;
+  notes: [heading: string, text: string][];
 }
 
-export async function generateMetadata({ params }: CaseStudyPageProps) {
+const studies: Record<string, Study> = {
+  "relay-workspace": {
+    title: "Relay Workspace",
+    intro:
+      "A browser workspace for editing code, running Python notebooks and exploring data without a local setup.",
+    notes: [
+      [
+        "From folder to live preview",
+        "I built the editor around Monaco. Open one file or bring in an entire directory and Relay preserves the folder structure. The side-by-side HTML preview shows your changes as you type.",
+      ],
+      [
+        "Keeping a notebook in memory",
+        "You can run an entire Jupyter notebook or a single cell. The Python session retains variables between runs, so changing the last chart doesn’t mean rerunning every step that prepared its data.",
+      ],
+      [
+        "Exploring a dataset",
+        "In the analysis view, you can start with a sample CSV or upload your own. Run Python transformations, check the resulting table and bring the charts together in an interactive dashboard.",
+      ],
+      [
+        "The team",
+        "I worked on Relay with Parth Nagar, Parul Vyas, Parth Jakar and Om Waghale. We cleared the first round of the Quantnexaai × GoG internship selection.",
+      ],
+    ],
+  },
+  healthdost: {
+    title: "HealthDost",
+    intro:
+      "A lightweight prototype for people in rural communities around Indore to share symptoms, find hospitals and connect with a doctor.",
+    notes: [
+      [
+        "From symptoms to review",
+        "I built the patient flow in React and TypeScript. Gemini 2.5 Flash interprets symptoms and vital signs, then produces a health score and recommendations in the patient’s language.",
+      ],
+      [
+        "The handoff rule",
+        "When the model reports confidence below 85%, the app opens AI Doctor Chat and passes the symptoms and vitals into the review workflow.",
+      ],
+      [
+        "Testing a video consultation",
+        "For the WebRTC demo, the patient and doctor open separate tabs. Browser storage events carry connection offers, answers and network candidates. The two tabs must share a browser and origin. Calls across devices would need a signalling service.",
+      ],
+      [
+        "After the call",
+        "The doctor can record notes and the app generates a visit summary. An SOS flow uses the OpenStreetMap Overpass API to find nearby hospitals and send an advance alert.",
+      ],
+    ],
+  },
+  "civic-issue-system": {
+    title: "Civic Issue System",
+    intro:
+      "A shared record for residents and municipal teams to follow a neighbourhood repair from the first report to proof of resolution.",
+    notes: [
+      [
+        "Who owns a report?",
+        "A resident reporting a pothole or water leak needs to see who is handling it. Our five-person team built separate portals for residents and municipal staff as a minor project at AITR from July to December 2026.",
+      ],
+      [
+        "Five stages, one history",
+        "Residents submit a location with their complaint. Staff verify the report, assign it to a team and mark work in progress. When the team resolves the issue, it can attach evidence. Timestamped verification logs preserve the history.",
+      ],
+      [
+        "Modelling the handoffs",
+        "Our RGPV documentation includes a use case model for residents and authorities. Three levels of data flow diagrams trace the system from an overview down to individual transactions.",
+      ],
+      [
+        "Linking evidence to a ward",
+        "The entity–relationship diagram connects each geotagged complaint to its resident, municipal ward and resolution media. The MySQL schema keeps those records linked throughout the repair.",
+      ],
+    ],
+  },
+  "online-examination-system": {
+    title: "Online Examination",
+    intro:
+      "A timed assessment interface that keeps answers in place as students move between questions and sections.",
+    notes: [
+      [
+        "Mapping an exam session",
+        "I wrote the software requirements specification in IEEE format and used UML sequence diagrams to describe the steps of a timed exam.",
+      ],
+      [
+        "Returning to a question",
+        "I built the React question navigator so students can move across sections and return to an earlier answer with their selection intact.",
+      ],
+      [
+        "When time runs out",
+        "The client-side timer coordinates the countdown with the question interface. The exam submits automatically when the clock reaches zero.",
+      ],
+    ],
+  },
+  "banking-management-system": {
+    title: "Banking Management",
+    intro:
+      "A Django and MySQL application for transferring funds, generating statements and managing loan schedules.",
+    notes: [
+      [
+        "Two transfers at once",
+        "Two requests can try to debit the same account before either has finished. I used Django’s select_for_update to lock the affected rows while a transfer is in progress.",
+      ],
+      [
+        "Keeping both sides together",
+        "I designed the MySQL schema and wrapped each debit and credit in one atomic transaction. If either step fails, both changes roll back.",
+      ],
+      [
+        "Reading the ledger",
+        "The application generates statements with debit and credit checks and displays loan schedules. I integrated Three.js cards into Django’s server-rendered dashboard.",
+      ],
+    ],
+  },
+};
+
+export function generateStaticParams() {
+  return profile.projects.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: CaseStudyPageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = profile.projects.find((p) => p.slug === slug);
-  if (!project) return { title: "Project Not Found" };
+  if (!project) return { title: "Project not found" };
 
+  const title = project.title;
+  const description = studies[slug]?.intro ?? project.tagline;
+  const url = `/projects/${slug}`;
+  const images = ["/mikul-jain.jpg"];
   return {
-    title: `${project.title} | Mikul Jain Case Study`,
-    description: project.tagline || project.problem,
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images, type: "article" },
+    twitter: { title, description, images, card: "summary_large_image" },
   };
 }
 
+const number = (n: number) => String(n).padStart(2, "0");
+
 export default async function ProjectCaseStudyPage({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const project = profile.projects.find((p) => p.slug === slug);
+  const projects = profile.projects;
+  const index = projects.findIndex((p) => p.slug === slug);
+  const project = projects[index];
+  if (!project) notFound();
 
-  if (!project) {
-    notFound();
-  }
+  const study = studies[slug];
+  const next = projects[(index + 1) % projects.length];
+  const notes = study?.notes ?? [
+    ["The problem", project.problem],
+    ["The solution", project.solution],
+  ];
 
   return (
-    <main className={styles.caseStudyMain}>
+    <main className={styles.page}>
       <div className={styles.container}>
-        {/* Navigation Breadcrumb */}
-        <div className={styles.breadcrumb}>
-          <Link href="/#projects" className={styles.backLink}>
-            &larr; Back to Systems Portfolio
+        <nav className={styles.nav} aria-label="Portfolio">
+          <Link href="/#projects" data-haptic="selection">
+            All projects
           </Link>
-        </div>
-
-        {/* Hero Header */}
-        <header className={styles.header}>
-          <div className={styles.badges}>
-            {slug === "relay-workspace" && <RelayBrandIcon size={24} />}
-            {project.flagship && (
-              <Chip variant="brass" dot size="sm">
-                Flagship Architecture
-              </Chip>
+          <Link href="/" className={styles.name}>
+            Mikul Jain
+          </Link>
+          <Link href="/#contact" data-haptic="selection">
+            Let’s talk
+          </Link>
+        </nav>
+        <header className={styles.hero}>
+          <div>
+            <p className={styles.label}>
+              Case study {number(index + 1)} / {number(projects.length)}
+            </p>
+            <h1>{study?.title ?? project.title}</h1>
+            <p className={styles.intro}>{study?.intro ?? project.tagline}</p>
+            {project.links.live?.startsWith("https://") && (
+              <a
+                className={styles.live}
+                href={project.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-haptic="impact"
+              >
+                Open live project
+              </a>
             )}
-            <Chip variant="default" size="sm">
-              {project.role}
-            </Chip>
           </div>
-
-          <h1 className={styles.title}>{project.title}</h1>
-          <p className={styles.tagline}>{project.tagline}</p>
-
-          <div className={styles.metaStrip}>
-            <div>
-              <span className="label-caps">Engineering Focus</span>
-              <p className={styles.metaValue}>{project.role}</p>
-            </div>
-            <div>
-              <span className="label-caps">Core Tech Stack</span>
-              <div className={styles.stackChips}>
-                {project.stack.map((t) => (
-                  <Chip key={t} size="sm" variant="default">
-                    {t}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-          </div>
+          <KineticPrint slug={slug} className={styles.print} />
         </header>
-
-        {/* Real World Impact Banner */}
-        {project.impact && (
-          <Glass variant="panel" className={styles.impactCard} glow="brass">
-            <span className="label-caps" style={{ color: "var(--brass)" }}>
-              Operational Domain &amp; Impact
-            </span>
-            <p className={styles.impactBody}>{project.impact}</p>
-          </Glass>
-        )}
-
-        {/* Relay Workspace Architecture Breakdown */}
-        {slug === "relay-workspace" && (
-          <div className={styles.deepDiveSection}>
-            <Glass variant="sheet" className={styles.deepDiveCard}>
-              <h2 className={styles.sectionHeading}>
-                Browser IDE &amp; Internship Selection Architecture
-              </h2>
-              <p className={styles.prose}>
-                Relay Workspace (
-                <a
-                  href="https://relay-workspace.parthnagar.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ color: "var(--brass)", textDecoration: "underline" }}
-                >
-                  relay-workspace.parthnagar.dev
-                </a>
-                ) eliminates local environment setup by bringing together Monaco code editing, live
-                website previewing, stateful Jupyter (<code>.ipynb</code>) Python notebook execution,
-                and interactive CSV analytics in one browser workspace.
-              </p>
-
-              <div className={styles.calloutBox}>
-                <strong>Quantnexaai &times; GoG Round 1 Selection:</strong> Built and presented
-                Relay Workspace to clear the Round 1 Internship selection for{" "}
-                <strong>Quantnexaai &lt;&gt; GoG</strong> with teammates Parth Nagar, Parul Vyas,
-                Parth Jakar, and Om Waghale.
-              </div>
-
-              <h3 className={styles.subHeading}>Core Workspace Modes</h3>
-              <ul className={styles.diagramList}>
-                <li>
-                  <strong>Code Editor (#editor):</strong> Upload local files or entire folders
-                  preserving directory hierarchy, edit with Monaco capabilities, and toggle
-                  side-by-side live HTML previews.
-                </li>
-                <li>
-                  <strong>Stateful Python Notebooks:</strong> Open <code>.ipynb</code> files and run
-                  individual cells or full notebooks sequentially while keeping variables in memory
-                  across cell executions.
-                </li>
-                <li>
-                  <strong>CSV Data Analysis (#analysis):</strong> Inspect uploaded or sample CSV
-                  datasets, execute Python transformations, inspect tables and charts in Results,
-                  and explore an interactive dashboard view.
-                </li>
-              </ul>
-            </Glass>
+        <dl className={styles.meta}>
+          <div>
+            <dt className={styles.label}>My role</dt>
+            <dd>{project.role.split(" • ")[0]}</dd>
           </div>
-        )}
-
-        {/* HealthDost Specific Architecture Breakdown */}
-        {slug === "healthdost" && (
-          <div className={styles.deepDiveSection}>
-            <Glass variant="sheet" className={styles.deepDiveCard}>
-              <h2 className={styles.sectionHeading}>System Context &amp; Why Rural India</h2>
-              <p className={styles.prose}>
-                In rural and tier-3 regions around Indore (Central India), physical access to
-                specialized physicians is severely constrained by distance, transportation overhead,
-                and local clinic shortages. HealthDost was engineered as a single-page progressive
-                application offering fast triage, diagnostic pre-assessments, and instant remote
-                consultation with minimal network payloads.
-              </p>
-
-              <h3 className={styles.subHeading}>The 85% Diagnostic Confidence Rule</h3>
-              <p className={styles.prose}>
-                HealthDost integrates <strong>Gemini 2.5 Flash</strong> to analyze patient symptoms
-                and health metrics. However, in medical contexts, automated AI evaluations carry
-                legal and ethical bounds:
-              </p>
-              <div className={styles.calloutBox}>
-                <strong>Deterministic Handoff Protocol:</strong> If Gemini 2.5 Flash evaluates
-                symptom triage confidence below <strong>85%</strong>, the system prohibits automated
-                conclusions and automatically initiates an urgent <strong>AI Doctor Chat</strong>{" "}
-                session, routing clinical context and symptom vitals directly into the physician
-                workflow.
-              </div>
-
-              <h3 className={styles.subHeading}>WebRTC Video Signalling via localStorage</h3>
-              <p className={styles.prose}>
-                To enable video consultation without requiring a dedicated WebSocket server or
-                third-party paid signalling servers, HealthDost utilizes browser{" "}
-                <code>localStorage</code> event listeners (<code>storage</code> events) as the
-                signalling channel to exchange SDP offers, answers, and ICE candidates between open
-                patient and doctor browser tabs.
-              </p>
-              <div className={styles.honestLimitBox}>
-                <strong>Engineering Honesty &amp; Architecture Boundary:</strong> This
-                implementation functions purely within the same client browser instance across tabs
-                for local demonstrations and testing. In a scaled multi-tenant environment, a
-                distributed signalling server (e.g. WebSocket / Redis pub-sub) is required.
-              </div>
-
-              <h3 className={styles.subHeading}>Patient to Doctor Clinical Workflow</h3>
-              <div className={styles.workflowDiagram}>
-                <div className={styles.workflowStep}>
-                  <span className={styles.stepNum}>01</span>
-                  <span className={styles.stepTitle}>Patient Portal</span>
-                  <span className={styles.stepDesc}>Symptom input &amp; vitals</span>
-                </div>
-                <span className={styles.arrow}>&rarr;</span>
-                <div className={styles.workflowStep}>
-                  <span className={styles.stepNum}>02</span>
-                  <span className={styles.stepTitle}>Gemini 2.5 Flash</span>
-                  <span className={styles.stepDesc}>Triage &amp; confidence score</span>
-                </div>
-                <span className={styles.arrow}>&rarr;</span>
-                <div className={styles.workflowStep}>
-                  <span className={styles.stepNum}>03</span>
-                  <span className={styles.stepTitle}>Doctor Review</span>
-                  <span className={styles.stepDesc}>Live WebRTC video &amp; notes</span>
-                </div>
-                <span className={styles.arrow}>&rarr;</span>
-                <div className={styles.workflowStep}>
-                  <span className={styles.stepNum}>04</span>
-                  <span className={styles.stepTitle}>Clinical Report</span>
-                  <span className={styles.stepDesc}>Post-call AI summary &amp; SOS</span>
-                </div>
-              </div>
-            </Glass>
+          <div>
+            <dt className={styles.label}>Tools &amp; technologies</dt>
+            <dd>{project.stack.join("  /  ")}</dd>
           </div>
-        )}
-
-        {/* Civic Issue System Specific Breakdown */}
-        {slug === "civic-issue-system" && (
-          <div className={styles.deepDiveSection}>
-            <Glass variant="sheet" className={styles.deepDiveCard}>
-              <h2 className={styles.sectionHeading}>Problem Statement &amp; Governance Gap</h2>
-              <p className={styles.prose}>
-                Municipal issues (potholes, water leaks, waste accumulation) often go unresolved due
-                to fragmented grievance tracking, lack of public verification, and zero audit
-                accountability. This collaborative system establishes a crowdsourced reporting and
-                verification loop.
-              </p>
-
-              <h3 className={styles.subHeading}>Issue Lifecycle State Machine</h3>
-              <div className={styles.lifecycleRow}>
-                <span className={styles.stateChip}>1. Reported</span> &rarr;
-                <span className={styles.stateChip}>2. Verified</span> &rarr;
-                <span className={styles.stateChip}>3. Assigned</span> &rarr;
-                <span className={styles.stateChip}>4. In Progress</span> &rarr;
-                <span className={`${styles.stateChip} ${styles.resolvedState}`}>
-                  5. Resolved (Sage Proof)
+        </dl>
+        <section className={styles.notes}>
+          <h2>Build notes</h2>
+          <ol>
+            {notes.map(([heading, text], i) => (
+              <li key={heading}>
+                <span className={styles.label} aria-hidden="true">
+                  {number(i + 1)}
                 </span>
-              </div>
-
-              <h3 className={styles.subHeading}>Formal RGPV Design Artifacts</h3>
-              <p className={styles.prose}>
-                The system was architected according to strict academic RGPV standards:
-              </p>
-              <ul className={styles.diagramList}>
-                <li>
-                  <strong>Use Case Model:</strong> Citizen reporting, authority dispatching,
-                  verification auditing.
-                </li>
-                <li>
-                  <strong>Data Flow Diagrams (DFD):</strong> Level 0 context diagram, Level 1
-                  functional decomposition, Level 2 transaction tracking.
-                </li>
-                <li>
-                  <strong>Entity-Relationship Diagram (ERD):</strong> Normalized schema linking
-                  citizens, geo-tagged complaints, municipal wards, and resolution proof media.
-                </li>
-              </ul>
-
-              <div className={styles.calloutBox}>
-                <strong>Team Collaboration:</strong> Minor project built within an engineering team
-                of 5 (July &ndash; December 2026). My specific shipped modules and deliverables are
-                marked as <code>TODO</code> placeholders in <code>profile.ts</code>.
-              </div>
-            </Glass>
-          </div>
-        )}
-
-        {/* Key Highlights */}
-        <div className={styles.sectionBox}>
-          <h2 className={styles.sectionTitle}>Key Architectural Specifications</h2>
-          <div className={styles.highlightsGrid}>
-            {project.highlights.map((highlight, idx) => (
-              <Glass key={idx} variant="panel" className={styles.highlightCard}>
-                <CheckCircle2 size={18} className={styles.checkIcon} aria-hidden="true" />
-                <p className={styles.highlightText}>{highlight}</p>
-              </Glass>
+                <div>
+                  <h3>{heading}</h3>
+                  <p>{text}</p>
+                </div>
+              </li>
             ))}
-          </div>
-        </div>
-
-        {/* Footer Actions */}
-        <div className={styles.footerActions}>
-          {project.links?.live && project.links.live.startsWith("http") && (
-            <Button href={project.links.live} external variant="primary" size="lg">
-              <span>Launch Live Workspace</span>
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </Button>
-          )}
-          <Button
-            href="/#projects"
-            variant={project.links?.live?.startsWith("http") ? "outline" : "primary"}
-            size="lg"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>Back to All Systems</span>
-          </Button>
-          <Button href="/#contact" variant="ghost" size="lg">
-            <span>Discuss this Architecture</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Button>
-        </div>
+          </ol>
+        </section>
+        {next && (
+          <Link className={styles.next} href={`/projects/${next.slug}`} data-haptic="impact">
+            <div>
+              <p className={styles.label}>Next project</p>
+              <p className={styles.nextTitle}>{studies[next.slug]?.title ?? next.title}</p>
+            </div>
+            <KineticPrint slug={next.slug} className={styles.preview} />
+          </Link>
+        )}
+        <footer className={styles.nav}>
+          <Link href="/#projects" data-haptic="selection">
+            All projects
+          </Link>
+          <Link href="/#contact" data-haptic="selection">
+            Discuss this project
+          </Link>
+        </footer>
       </div>
     </main>
   );

@@ -1,0 +1,24 @@
+@media (prefers-reduced-motion: no-preference) {
+  .print {
+    animation: settle 1.2s cubic-bezier(0.2, 0.78, 0.25, 1) both;
+  }
+  .layer {
+    transform-origin: center;
+    transition: transform 0.85s cubic-bezier(0.22, 0.78, 0.25, 1);
+  }
+  :where(a:hover, a:focus-visible) .layer,
+  svg:hover > .print .layer {
+    transform: rotate(5deg);
+  }
+  :where(a:hover, a:focus-visible) .layer:nth-child(even),
+  svg:hover > .print .layer:nth-child(even) {
+    transform: rotate(-5deg);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(0.94);
+  }
+}

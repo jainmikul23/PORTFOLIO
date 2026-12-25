@@ -20,10 +20,9 @@ export default function GlobalError({
         style={{
           margin: 0,
           padding: 0,
-          background: "#090A0E",
+          background: "#121212",
           color: "#F4F5F8",
-          fontFamily:
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -35,7 +34,7 @@ export default function GlobalError({
           <h1
             style={{
               fontSize: "1.75rem",
-              color: "#FF633D",
+              color: "#f8f8f6",
               marginBottom: "1rem",
               fontWeight: 700,
             }}
@@ -50,15 +49,15 @@ export default function GlobalError({
               marginBottom: "2rem",
             }}
           >
-            An unexpected error occurred during page rendering. You can try to
-            recover by reloading or returning home.
+            An unexpected error occurred during page rendering. You can try to recover by reloading
+            or returning home.
           </p>
           <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
             <button
               onClick={() => reset()}
               style={{
-                background: "#FF633D",
-                color: "#FFFFFF",
+                background: "#f8f8f6",
+                color: "#121212",
                 border: "none",
                 borderRadius: "9999px",
                 padding: "0.75rem 1.5rem",
@@ -91,4 +90,3 @@ export default function GlobalError({
     </html>
   );
 }
-

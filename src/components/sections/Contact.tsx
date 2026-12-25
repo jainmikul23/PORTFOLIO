@@ -1,374 +1,261 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import styles from "./Contact.module.css";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
-import {
-  Send,
-  Copy,
-  Check,
-  CheckCircle2,
-  Mail,
-  ShieldCheck,
-  RefreshCw,
-  ArrowRight,
-} from "lucide-react";
-import { GitHubIcon, GmailIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { haptic } from "@/lib/haptics";
+import styles from "./Contact.module.css";
 
-export const Contact: React.FC = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-    company: "", // honeypot
-  });
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [copiedMsg, setCopiedMsg] = useState(false);
-  const [deliveryMethod, setDeliveryMethod] = useState<"resend" | "client_compose">("client_compose");
+const { email, linkedin, github } = profile.links;
+const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
+const emptyForm = { name: "", email: "", message: "", company: "" };
 
-  const copyEmail = () => {
-    haptic.success();
-    navigator.clipboard.writeText(profile.links.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
+function CopyButton({ value, label }: { value: string; label: string }) {
+  const [feedback, setFeedback] = useState("");
+  const reset = useRef<number | undefined>(undefined);
 
-  const copyDraft = () => {
-    haptic.success();
-    navigator.clipboard.writeText(`From: ${formData.name} <${formData.email}>\n\n${formData.message}`);
-    setCopiedMsg(true);
-    setTimeout(() => setCopiedMsg(false), 2500);
-  };
+  useEffect(() => () => window.clearTimeout(reset.current), []);
 
-  const getGmailComposeUrl = () => {
-    const subject = formData.name ? `[Portfolio Inquiry] From ${formData.name}` : "Portfolio Inquiry";
-    const body = `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
-    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
-      profile.links.email
-    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const getMailtoUrl = () => {
-    const subject = formData.name ? `[Portfolio Inquiry] From ${formData.name}` : "Portfolio Inquiry";
-    const body = `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
-    return `mailto:${profile.links.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Honeypot anti-spam check
-    if (formData.company) {
-      setStatus("success");
-      return;
-    }
-
-    setStatus("sending");
-    setErrorMessage("");
-
+  async function copy() {
+    window.clearTimeout(reset.current);
     try {
-      const res = await fetch("/api/contact", {
+      await navigator.clipboard.writeText(value);
+      setFeedback("Copied");
+      haptic.success();
+    } catch {
+      setFeedback("Copy failed");
+      haptic.error();
+    }
+    reset.current = window.setTimeout(() => setFeedback(""), 2400);
+  }
+
+  return (
+    <button type="button" data-haptic="off" className={styles.link} onClick={copy}>
+      <span aria-live="polite">{feedback || label}</span>
+    </button>
+  );
+}
+
+export function Contact() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+  const [form, setForm] = useState(emptyForm);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "draft" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const subject = encodeURIComponent(`[Portfolio Inquiry] From ${form.name}`);
+  const draft = `From: ${form.name} <${form.email}>\n\n${form.message}`;
+  const body = encodeURIComponent(draft);
+  const composeUrl = `${gmail}&su=${subject}&body=${body}`;
+  const mailto = `mailto:${email}?subject=${subject}&body=${body}`;
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (status === "sending") return;
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          honeypot: form.company,
         }),
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.error || "Failed to process message.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.success) {
+        setErrorMessage(
+          result?.error || "I couldn't receive your message. Please email me directly.",
+        );
+        setStatus("error");
+        haptic.error();
+        return;
       }
-
-      if (data.method === "resend") {
-        setDeliveryMethod("resend");
-      } else {
-        setDeliveryMethod("client_compose");
-      }
-
-      setStatus("success");
+      setStatus(result.method === "resend" || result.method === "honeypot" ? "sent" : "draft");
       haptic.success();
-    } catch (err: unknown) {
+    } catch {
       haptic.error();
       setStatus("error");
       setErrorMessage(
-        err instanceof Error ? err.message : "Failed to dispatch. Please email directly at mikuljain09@gmail.com."
+        "Couldn’t confirm delivery. Please check your connection or email me directly.",
       );
     }
-  };
+  }
+
+  useEffect(() => {
+    confirmation.current?.focus({ preventScroll: true });
+  }, [status]);
 
   useEffect(() => {
     initGSAP();
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        revealOnScroll([`.${styles.channelsCard}`, `.${styles.formCard}`], {
-          trigger: `.${styles.grid}`,
-          y: 44,
-          scale: 0.98,
-          duration: 0.85,
-          stagger: 0.14,
-          start: "top 92%",
-          onEnter: () => haptic.light(),
+      const context = gsap.context(() => {
+        revealOnScroll([`.${styles.intro}`, `.${styles.panel}`], {
+          trigger: sectionRef.current,
+          y: 18,
+          duration: 0.72,
+          stagger: 0.09,
         });
       }, sectionRef);
-
-      return () => ctx.revert();
+      return () => context.revert();
     });
-
     return () => media.revert();
   }, []);
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
-      className={styles.contactSection}
+      ref={sectionRef}
+      className={styles.section}
       aria-label="Contact Mikul Jain"
     >
-      <div className={styles.container}>
-        <div className={styles.sectionHeader}>
-          <span className="label-caps">GET IN TOUCH</span>
-          <h2 className={styles.sectionTitle}>
-            Contact <span className={styles.accentText}>me.</span>
-          </h2>
-          <p className={styles.sectionSubtitle}>
-            For internships, full stack development roles, or project enquiries, email me or use the form below.
-          </p>
+      <div className={styles.intro}>
+        <p className={styles.label}>04 &nbsp;/&nbsp; Contact</p>
+        <h2>Let’s talk.</h2>
+        <p className={styles.description}>
+          I’m open to internships, full-stack roles and collaborations. Tell me what you’re
+          building.
+        </p>
+        <div className={styles.email}>
+          <a href={`mailto:${email}`}>{email}</a>
+          <CopyButton value={email} label="Copy email" />
         </div>
+        <div className={styles.links}>
+          {[
+            ["Gmail", gmail],
+            ["LinkedIn", linkedin],
+            ["GitHub", github],
+          ].map(([label, href]) => (
+            <a
+              key={label}
+              className={styles.link}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {label}
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </div>
+      </div>
 
-        <div className={styles.grid}>
-          {/* Direct Channels Column */}
-          <div className={styles.channelsCol}>
-            <div className={styles.channelsCard}>
-              <h3 className={styles.channelsHeading}>Direct Channels</h3>
-              <p className={styles.channelsDesc}>
-                You can reach me by email, LinkedIn, or GitHub.
-              </p>
-
-              <div className={styles.channelButtons}>
-                {/* 1-Click Copy Email */}
-                <button onClick={copyEmail} className={styles.copyBtn} type="button">
-                  <Mail size={18} className={styles.channelIcon} />
-                  <div className={styles.btnTextWrapper}>
-                    <span className={styles.btnLabel}>Copy Direct Email</span>
-                    <span className={styles.btnValue}>{profile.links.email}</span>
-                  </div>
-                  {copied ? <Check size={18} className={styles.copyCheck} /> : <Copy size={16} />}
-                </button>
-
-                {/* 1-Click Open in Gmail Web */}
+      <div className={styles.panel}>
+        {status === "sent" || status === "draft" ? (
+          <div className={styles.confirmation}>
+            <h3 ref={confirmation} tabIndex={-1}>
+              {status === "sent" ? "Message sent." : "Your draft is ready."}
+            </h3>
+            <p className={styles.description}>
+              {status === "sent"
+                ? `Thanks for writing, ${form.name}. I’ll reply to ${form.email}.`
+                : `Please send your draft to ${email} in Gmail or your usual email app to finish.`}
+            </p>
+            <div className={styles.links}>
+              <a
+                className={styles.link}
+                href={composeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open in Gmail <span aria-hidden="true">↗</span>
+              </a>
+              <a className={styles.link} href={mailto}>
+                Open mail app
+              </a>
+              <CopyButton value={draft} label="Copy message" />
+            </div>
+            <button
+              className={styles.submit}
+              type="button"
+              onClick={() => {
+                if (status === "sent") setForm(emptyForm);
+                setStatus("idle");
+              }}
+            >
+              {status === "sent" ? "Send another message" : "Edit draft"}
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} aria-busy={status === "sending"}>
+            <input
+              type="text"
+              name="company"
+              hidden
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.company}
+              onChange={(event) => setForm({ ...form, company: event.target.value })}
+            />
+            <div className={styles.field}>
+              <label htmlFor="name">Your Name</label>
+              <input
+                required
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                minLength={2}
+                maxLength={100}
+                placeholder="Alex Turner"
+                readOnly={status === "sending"}
+                value={form.name}
+                onChange={(event) => setForm({ ...form, name: event.target.value })}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="email">Your Email Address</label>
+              <input
+                required
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="alex@company.com"
+                readOnly={status === "sending"}
+                value={form.email}
+                onChange={(event) => setForm({ ...form, email: event.target.value })}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="message">Your Message or Project Brief</label>
+              <textarea
+                required
+                id="message"
+                name="message"
+                minLength={10}
+                maxLength={3000}
+                rows={4}
+                placeholder="A few details about your idea or role…"
+                readOnly={status === "sending"}
+                data-lenis-prevent
+                value={form.message}
+                onChange={(event) => setForm({ ...form, message: event.target.value })}
+              />
+            </div>
+            {status === "error" && (
+              <div className={styles.error} role="alert">
+                <p>{errorMessage}</p>
                 <a
-                  href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.links.email)}&su=${encodeURIComponent("Portfolio Inquiry")}`}
+                  className={styles.link}
+                  href={composeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={styles.channelLink}
                 >
-                  <GmailIcon size={18} className={styles.channelIcon} />
-                  <div className={styles.btnTextWrapper}>
-                    <span className={styles.btnLabel}>Compose in Gmail</span>
-                    <span className={styles.btnValue}>Open web draft to {profile.links.email}</span>
-                  </div>
-                  <ArrowRight size={16} className={styles.linkArrow} aria-hidden="true" />
-                </a>
-
-                {/* LinkedIn Profile */}
-                <a
-                  href={profile.links.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.channelLink}
-                >
-                  <LinkedInIcon size={18} className={styles.channelIcon} />
-                  <div className={styles.btnTextWrapper}>
-                    <span className={styles.btnLabel}>LinkedIn Profile</span>
-                    <span className={styles.btnValue}>linkedin.com/in/mikul-jain-29b6b231a</span>
-                  </div>
-                  <ArrowRight size={16} className={styles.linkArrow} aria-hidden="true" />
-                </a>
-
-                {/* GitHub Repositories */}
-                <a
-                  href={profile.links.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.channelLink}
-                >
-                  <GitHubIcon size={18} className={styles.channelIcon} />
-                  <div className={styles.btnTextWrapper}>
-                    <span className={styles.btnLabel}>Code Repositories</span>
-                    <span className={styles.btnValue}>github.com/jainmikul23</span>
-                  </div>
-                  <ArrowRight size={16} className={styles.linkArrow} aria-hidden="true" />
+                  Open in Gmail directly <span aria-hidden="true">↗</span>
                 </a>
               </div>
-
-              <div className={styles.privacyNotice}>
-                <ShieldCheck size={16} className={styles.shieldIcon} />
-                <span>Open to internships and full stack development roles</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Direct Message Form Column */}
-          <div className={styles.formCol}>
-            <div className={styles.formCard}>
-              {status === "success" ? (
-                <div className={styles.successState}>
-                  <div
-                    className={
-                      deliveryMethod === "resend" ? styles.successCircle : styles.draftCircle
-                    }
-                  >
-                    {deliveryMethod === "resend" ? (
-                      <CheckCircle2 size={28} aria-hidden="true" />
-                    ) : (
-                      <Mail size={26} aria-hidden="true" />
-                    )}
-                  </div>
-                  <h4 className={styles.successTitle}>
-                    {deliveryMethod === "resend"
-                      ? "Message Delivered!"
-                      : "One Step Left — Send in Gmail"}
-                  </h4>
-                  <p className={styles.successMessage}>
-                    {deliveryMethod === "resend"
-                      ? `Thank you for reaching out! Your message was delivered directly to Mikul's inbox (${profile.links.email}). You will receive a response within 24 hours.`
-                      : `Your message is drafted and ready, but automatic server delivery isn't active yet. Click Open in Gmail Web below to send it straight to ${profile.links.email}:`}
-                  </p>
-
-                  <div className={styles.successActions}>
-                    <a
-                      href={getGmailComposeUrl()}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={styles.actionBtnPrimary}
-                    >
-                      <GmailIcon size={16} aria-hidden="true" />
-                      <span>Open in Gmail Web</span>
-                    </a>
-
-                    <a href={getMailtoUrl()} className={styles.actionBtnSecondary}>
-                      <Mail size={16} />
-                      <span>Open Default Mail App</span>
-                    </a>
-
-                    <button onClick={copyDraft} type="button" className={styles.actionBtnSecondary}>
-                      {copiedMsg ? <Check size={16} /> : <Copy size={16} />}
-                      <span>{copiedMsg ? "Copied!" : "Copy Message"}</span>
-                    </button>
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      setStatus("idle");
-                      setFormData({ name: "", email: "", message: "", company: "" });
-                    }}
-                    className={styles.resetBtn}
-                    type="button"
-                  >
-                    <RefreshCw size={13} style={{ marginRight: "0.35rem", display: "inline-block", verticalAlign: "middle" }} />
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className={styles.form}>
-                  {/* Honeypot anti-spam trap */}
-                  <input
-                    type="text"
-                    name="company"
-                    value={formData.company}
-                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                    style={{ display: "none" }}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
-
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="name" className={styles.inputLabel}>
-                      Your Name
-                    </label>
-                    <input
-                      id="name"
-                      type="text"
-                      required
-                      minLength={2}
-                      placeholder="Alex Turner"
-                      className={styles.inputField}
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="email" className={styles.inputLabel}>
-                      Your Email Address
-                    </label>
-                    <input
-                      id="email"
-                      type="email"
-                      required
-                      placeholder="alex@company.com"
-                      className={styles.inputField}
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-
-                  <div className={styles.inputGroup}>
-                    <label htmlFor="message" className={styles.inputLabel}>
-                      Your Message or Project Brief
-                    </label>
-                    <textarea
-                      id="message"
-                      required
-                      minLength={10}
-                      rows={5}
-                      placeholder="Discussing an engineering opportunity, systems architecture, or project collaboration..."
-                      className={styles.textareaField}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    />
-                  </div>
-
-                  {status === "error" && (
-                    <div className={styles.errorBanner} role="alert">
-                      {errorMessage}
-                      <div style={{ marginTop: "0.5rem" }}>
-                        <a
-                          href={getGmailComposeUrl()}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "var(--accent-primary)", textDecoration: "underline", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
-                        >
-                          Open in Gmail directly <GmailIcon size={14} aria-hidden="true" />
-                        </a>
-                      </div>
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={status === "sending"}
-                    className={styles.submitBtn}
-                  >
-                    <span>{status === "sending" ? "Preparing Message..." : "Send Message"}</span>
-                    <Send size={16} />
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
-        </div>
+            )}
+            <button type="submit" disabled={status === "sending"} className={styles.submit}>
+              {status === "sending" ? "Sending…" : "Send message"}
+              <span aria-hidden="true">↗</span>
+            </button>
+          </form>
+        )}
       </div>
     </section>
   );
-};
+}

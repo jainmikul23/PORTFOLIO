@@ -16,18 +16,18 @@ export default function ErrorBoundary({
 
   return (
     <main style={{ padding: "4rem 2rem", textAlign: "center" }}>
-      <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#E8553D" }}>
+      <h2 style={{ fontSize: "2rem", marginBottom: "1rem", color: "#121212" }}>
         An unexpected error occurred
       </h2>
-      <p style={{ color: "#9C9A92", marginBottom: "1.5rem" }}>
+      <p style={{ color: "#50504c", marginBottom: "1.5rem" }}>
         {error.message || "Something went wrong."}
       </p>
       <button
         onClick={() => reset()}
         style={{
           padding: "0.75rem 1.5rem",
-          background: "#E0A458",
-          color: "#0A0D11",
+          background: "#121212",
+          color: "#fff",
           border: "none",
           borderRadius: "8px",
           fontWeight: 600,

@@ -1,15 +1,7 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  Component,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
@@ -66,10 +58,16 @@ function StudioEnvironment() {
   return null;
 }
 
-class CanvasBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class CanvasBoundary extends Component<
+  { children: ReactNode; onError?: () => void },
+  { failed: boolean }
+> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError?.();
   }
   render() {
     return this.state.failed ? null : this.props.children;
@@ -99,9 +97,10 @@ interface OrbitCoreModelProps {
   reduced: boolean;
   paused: boolean;
   onReady?: () => void;
+  onError?: () => void;
 }
 
-function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
+function OrbitCoreModel({ reduced, paused, onReady, onError }: OrbitCoreModelProps) {
   const { invalidate } = useThree();
   const pivotRef = useRef<THREE.Group>(null);
   const [gltf, setGltf] = useState<GLTF | null>(null);
@@ -109,10 +108,13 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
   const scrollTargetRef = useRef(0);
   const scrollSmoothRef = useRef(0);
   const lastScrollRef = useRef(0);
+  const floatTime = useRef(0);
   const visibleRef = useRef(true);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const actionRef = useRef<THREE.AnimationAction | null>(null);
   const rampTexturesRef = useRef<THREE.Texture[]>([]);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
 
@@ -142,9 +144,7 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
           const rampTextures: THREE.Texture[] = [];
           const innerOrb = loaded.scene.getObjectByName("InnerOrb_Gradient");
           if (innerOrb instanceof THREE.Mesh) {
-            const mats = Array.isArray(innerOrb.material)
-              ? innerOrb.material
-              : [innerOrb.material];
+            const mats = Array.isArray(innerOrb.material) ? innerOrb.material : [innerOrb.material];
             for (const mat of mats) {
               if (mat instanceof THREE.MeshStandardMaterial) {
                 if (mat.map) {
@@ -164,8 +164,7 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
 
           // Wire IdleOrbit 120s loop animation clip
           const idleClip =
-            THREE.AnimationClip.findByName(loaded.animations, "IdleOrbit") ??
-            loaded.animations[0];
+            THREE.AnimationClip.findByName(loaded.animations, "IdleOrbit") ?? loaded.animations[0];
 
           if (idleClip) {
             const mixer = new THREE.AnimationMixer(loaded.scene);
@@ -184,13 +183,14 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
         },
         undefined,
         () => {
-          // Graceful no-op fallback: underlying CSS orbital frame remains visible
-          if (active) onReadyRef.current?.();
+          if (active) onErrorRef.current?.();
         },
       );
     }
 
-    loadModel();
+    loadModel().catch(() => {
+      if (active) onErrorRef.current?.();
+    });
 
     return () => {
       active = false;
@@ -204,23 +204,10 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
     };
   }, [modelUrl, invalidate]);
 
-  // Dispose GPU geometries & textures when unmounting loaded GLTF
-  useEffect(() => {
-    return () => {
-      if (gltf?.scene) {
-        disposeObjectTree(gltf.scene);
-      }
-    };
-  }, [gltf]);
-
   useEffect(() => {
     const updateScroll = () => {
-      const scrollable = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        1,
-      );
+      const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       scrollTargetRef.current = Math.min(Math.max(window.scrollY / scrollable, 0), 1);
-      invalidate();
     };
 
     const handleVisibility = () => {
@@ -234,10 +221,10 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
       window.removeEventListener("scroll", updateScroll);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [invalidate]);
+  }, []);
 
   useFrame((state, delta) => {
-    if (!pivotRef.current || !visibleRef.current || !gltf) return;
+    if (!pivotRef.current || !visibleRef.current || !gltf || paused || reduced) return;
 
     const clampedDelta = Math.min(delta, 0.05);
     const ease = 1 - Math.exp(-clampedDelta * 4.5);
@@ -253,7 +240,7 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
     lastScrollRef.current = scrollSmoothRef.current;
 
     // 2. Drive seamless vertical color-ramp offset on the inner orb
-    const orbOffsetY = reduced ? 0 : scrollSmoothRef.current;
+    const orbOffsetY = scrollSmoothRef.current;
     for (const tex of rampTexturesRef.current) {
       tex.offset.y = orbOffsetY;
     }
@@ -261,8 +248,8 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
     // 3. Advance IdleOrbit mixer (idle time + tactile scroll momentum)
     const mixer = mixerRef.current;
     if (mixer) {
-      const idleIncrement = reduced || paused ? 0 : clampedDelta * 1.15;
-      const scrollScrub = reduced ? 0 : scrollDelta * 14;
+      const idleIncrement = clampedDelta * 0.72;
+      const scrollScrub = scrollDelta * 8;
       const nextStep = idleIncrement + scrollScrub;
       if (Math.abs(nextStep) > 1e-6) {
         // Keep time positive inside the 120s clip
@@ -275,25 +262,22 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
     }
 
     // 4. Subtle sculpted float & pointer/scroll parallax on whole core
-    if (!reduced) {
-      const targetRotY = -0.22 + scrollSmoothRef.current * 0.85 + state.pointer.x * 0.16;
-      const targetRotX = 0.08 - scrollSmoothRef.current * 0.25 - state.pointer.y * 0.1;
+    const targetRotY = -0.22 + scrollSmoothRef.current * 0.85 + state.pointer.x * 0.16;
+    const targetRotX = 0.08 - scrollSmoothRef.current * 0.25 - state.pointer.y * 0.1;
 
-      pivotRef.current.rotation.y = THREE.MathUtils.lerp(
-        pivotRef.current.rotation.y,
-        targetRotY,
-        ease,
-      );
-      pivotRef.current.rotation.x = THREE.MathUtils.lerp(
-        pivotRef.current.rotation.x,
-        targetRotX,
-        ease,
-      );
+    pivotRef.current.rotation.y = THREE.MathUtils.lerp(
+      pivotRef.current.rotation.y,
+      targetRotY,
+      ease,
+    );
+    pivotRef.current.rotation.x = THREE.MathUtils.lerp(
+      pivotRef.current.rotation.x,
+      targetRotX,
+      ease,
+    );
 
-      if (!paused) {
-        pivotRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.65) * 0.055;
-      }
-    }
+    floatTime.current += clampedDelta;
+    pivotRef.current.position.y = Math.sin(floatTime.current * 0.65) * 0.055;
   });
 
   if (!gltf) return null;
@@ -308,9 +292,10 @@ function OrbitCoreModel({ reduced, paused, onReady }: OrbitCoreModelProps) {
 export interface OrbitCoreProps {
   paused?: boolean;
   onReady?: () => void;
+  onError?: () => void;
 }
 
-export default function OrbitCore({ paused = false, onReady }: OrbitCoreProps) {
+export default function OrbitCore({ paused = false, onReady, onError }: OrbitCoreProps) {
   const [reduced, setReduced] = useState(false);
   const [inView, setInView] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -339,7 +324,7 @@ export default function OrbitCore({ paused = false, onReady }: OrbitCoreProps) {
 
   return (
     <div ref={containerRef} style={{ width: "100%", height: "100%" }}>
-      <CanvasBoundary>
+      <CanvasBoundary onError={onError}>
         <Canvas
           dpr={[1, 1.5]}
           camera={{ position: [0, 0.35, 7.0], fov: 35 }}
@@ -359,7 +344,7 @@ export default function OrbitCore({ paused = false, onReady }: OrbitCoreProps) {
           <directionalLight position={[-5, 2, 3]} intensity={0.95} color="#8FA89A" />
           <directionalLight position={[0, -4, -3]} intensity={0.65} color="#E3DACB" />
           <Suspense fallback={null}>
-            <OrbitCoreModel reduced={reduced} paused={paused} onReady={onReady} />
+            <OrbitCoreModel reduced={reduced} paused={paused} onReady={onReady} onError={onError} />
           </Suspense>
         </Canvas>
       </CanvasBoundary>

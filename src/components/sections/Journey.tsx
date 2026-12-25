@@ -1,203 +1,120 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import styles from "./Journey.module.css";
+import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
 import { profile } from "@/content/profile";
 import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
-import { haptic } from "@/lib/haptics";
-import {
-  GraduationCap,
-  Users,
-  Sparkles,
-  Calendar,
-  Award,
-  ExternalLink,
-  Briefcase,
-} from "lucide-react";
-import { LinkedInIcon, RelayBrandIcon } from "@/components/ui/BrandIcons";
+import styles from "./Journey.module.css";
 
-const getCategoryIcon = (category: string) => {
-  if (category.includes("Internship"))
-    return <Briefcase size={20} className={styles.headerIcon} aria-hidden="true" />;
-  if (category.includes("Academic"))
-    return <GraduationCap size={20} className={styles.headerIcon} aria-hidden="true" />;
-  if (category.includes("Hackathon"))
-    return <Award size={20} className={styles.headerIcon} aria-hidden="true" />;
-  if (category.includes("Collaborative"))
-    return <Users size={20} className={styles.headerIcon} aria-hidden="true" />;
-  return <Sparkles size={20} className={styles.headerIcon} aria-hidden="true" />;
+// Preserve each original certificate's margins, especially the wide selection list.
+const aspectRatios: Record<string, string> = {
+  "/images/codespire-top10.jpg": "1080 / 758",
+  "/images/kriyeta-finalist.jpg": "864 / 680",
+  "/images/quantnexaai-intern-round1.jpg": "1024 / 238",
 };
 
-export const Journey: React.FC = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
+export function Journey() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
+  const [original, setOriginal] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     initGSAP();
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      const ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>(`.${styles.timelineItem}`).forEach((item) => {
-          const card = item.querySelector(`.${styles.milestoneCard}`);
-          const dot = item.querySelector(`.${styles.spineDot}`);
-          const period = item.querySelector(`.${styles.periodCol}`);
-          const photo = item.querySelector(`.${styles.milestoneImageWrapper}`);
-
-          if (card) {
-            revealOnScroll(card, {
-              trigger: item,
-              y: 52,
-              scale: 0.97,
-              duration: 0.85,
-              start: "top 92%",
-              onEnter: () => haptic.selection(),
-            });
-          }
-
-          if (photo) {
-            gsap.fromTo(
-              photo,
-              { y: 14 },
-              {
-                y: -14,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: item,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 0.8,
-                },
-              },
-            );
-          }
-
-          if (dot) {
-            revealOnScroll(dot, {
-              trigger: item,
-              y: 0,
-              scale: 0.35,
-              startOpacity: 0.4,
-              duration: 0.65,
-              ease: "back.out(1.7)",
-              start: "top 92%",
-            });
-          }
-
-          if (period) {
-            revealOnScroll(period, {
-              trigger: item,
-              y: 0,
-              x: -18,
-              duration: 0.75,
-              ease: "power2.out",
-              start: "top 92%",
-            });
-          }
+      const context = gsap.context(() => {
+        gsap.utils.toArray<HTMLElement>(`.${styles.milestone}`).forEach((item) => {
+          revealOnScroll(Array.from(item.children), {
+            trigger: item,
+            y: 16,
+            stagger: 0.055,
+            duration: 0.66,
+          });
         });
       }, sectionRef);
-
-      return () => ctx.revert();
+      return () => context.revert();
     });
-
     return () => media.revert();
   }, []);
 
   return (
     <section
-      ref={sectionRef}
       id="journey"
-      className={styles.journeySection}
-      aria-label="Journey & Milestones"
+      ref={sectionRef}
+      className={styles.section}
+      aria-labelledby="journey-title"
     >
-      <div className={styles.container}>
-        <div className={styles.sectionHeader}>
-          <span className="label-caps">EDUCATION &amp; ACHIEVEMENTS</span>
-          <h2 className={styles.sectionTitle}>
-            Hackathons &amp; <span className={styles.accentText}>certificates.</span>
-          </h2>
-          <p className={styles.sectionSubtitle}>
-            My education, hackathon results, and project milestones.
-          </p>
-        </div>
-
-        <div className={styles.timelineWrapper}>
-          {profile.journey.map((item, idx) => (
-            <div key={idx} className={styles.timelineItem}>
-              {/* Left Column: Period Badge */}
-              <div className={styles.periodCol}>
-                <span className={styles.periodBadge}>
-                  <Calendar size={13} />
-                  {item.period}
-                </span>
-                <span className={styles.categoryTag}>{item.category}</span>
-              </div>
-
-              {/* Center Column: Spine & Dot */}
-              <div className={styles.spineCol}>
-                <span className={styles.spineDot} />
-                {idx !== profile.journey.length - 1 && <span className={styles.spineLine} />}
-              </div>
-
-              {/* Right Column: Narrative Card */}
-              <div className={styles.cardCol}>
-                <div className={styles.milestoneCard}>
-                  <div className={styles.cardHeader}>
-                    {getCategoryIcon(item.category)}
-                    <h3 className={styles.milestoneTitle}>{item.title}</h3>
-                  </div>
-
-                  <span className={styles.organization}>{item.organization}</span>
-                  <p className={styles.description}>{item.description}</p>
-
-                  {item.image && (
-                    <div className={styles.milestoneImageWrapper}>
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        width={520}
-                        height={340}
-                        className={styles.milestoneImage}
-                      />
-                      <div className={styles.imageOverlayBadge}>
-                        <Award size={14} className={styles.awardIcon} />
-                        <span>{item.badge || item.organization}</span>
-                      </div>
-                    </div>
+      <p className={styles.label}>03 &nbsp;/&nbsp; Awards</p>
+      <h2 id="journey-title">Awards &amp; milestones</h2>
+      {profile.journey.map(
+        ({ title, period, category, organization, description, link, image, badge }) => (
+          <article className={styles.milestone} key={title}>
+            <div className={styles.date}>
+              {period}
+              <span>{category}</span>
+            </div>
+            <div className={styles.copy}>
+              <h3>{title}</h3>
+              <p className={styles.organization}>{organization}</p>
+              <p className={styles.description}>{description}</p>
+              {(link || image) && (
+                <div className={styles.actions}>
+                  {link && (
+                    <a href={link} target="_blank" rel="noopener noreferrer">
+                      {link.includes("linkedin.com") ? "View on LinkedIn" : "Open Relay Workspace"}
+                      <span aria-hidden="true">↗</span>
+                    </a>
                   )}
-
-                  {item.link && (
-                    <div className={styles.cardActions}>
-                      <a
-                        href={item.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.linkedinLink}
-                        aria-label={
-                          item.link.includes("linkedin.com")
-                            ? `View LinkedIn post for ${item.title}`
-                            : `Open live link for ${item.title}`
-                        }
-                      >
-                        {item.link.includes("linkedin.com") ? (
-                          <LinkedInIcon size={14} />
-                        ) : (
-                          <RelayBrandIcon size={15} />
-                        )}
-                        <span>
-                          {item.link.includes("linkedin.com")
-                            ? "View LinkedIn Post"
-                            : "Open Relay Workspace"}
-                        </span>
-                        <ExternalLink size={13} aria-hidden="true" />
-                      </a>
-                    </div>
+                  {image && (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`View original ${badge || title}`}
+                      onClick={() => {
+                        setOriginal({ src: image, alt: badge || title });
+                        viewer.current?.showModal();
+                      }}
+                    >
+                      View original
+                    </button>
                   )}
                 </div>
-              </div>
+              )}
             </div>
-          ))}
+            {image && (
+              <div className={styles.image} style={{ aspectRatio: aspectRatios[image] ?? "4 / 3" }}>
+                <ParticlePhoto src={image} alt={badge || title} />
+              </div>
+            )}
+          </article>
+        ),
+      )}
+      <dialog
+        ref={viewer}
+        className={styles.viewer}
+        aria-labelledby="award-caption"
+        data-lenis-prevent
+        onClose={() => setOriginal(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) viewer.current?.close();
+        }}
+      >
+        <div className={styles.viewerBar}>
+          <p id="award-caption">{original?.alt}</p>
+          <button type="button" onClick={() => viewer.current?.close()}>
+            Close
+          </button>
         </div>
-      </div>
+        {original && (
+          <div
+            className={styles.original}
+            style={{ aspectRatio: aspectRatios[original.src] ?? "4 / 3" }}
+          >
+            <Image src={original.src} alt={original.alt} fill unoptimized />
+          </div>
+        )}
+      </dialog>
     </section>
   );
-};
+}

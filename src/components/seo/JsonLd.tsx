@@ -20,14 +20,14 @@ export const JsonLd: React.FC = () => {
           "Mikul Jain Full Stack Developer",
           "Mikul Jain Systems Architect",
         ],
-        jobTitle: "Product-Minded Full Stack Developer & Systems Architect",
+        jobTitle: "Full Stack Developer",
         description:
           "Full Stack Developer and Computer Science student at Acropolis Institute of Technology and Research (AITR Indore, RGPV). Specializing in Next.js 15, TypeScript, WebGL 2, distributed systems, and multimodal AI workflows.",
         url: siteUrl,
         image: `${siteUrl}/mikul-jain.jpg`,
         email: "mikuljain09@gmail.com",
         sameAs: [profile.links.linkedin, profile.links.github],
-        alumniOf: {
+        affiliation: {
           "@type": "EducationalOrganization",
           "@id": "https://aitr.ac.in/#organization",
           name: "Acropolis Institute of Technology and Research (AITR)",
@@ -47,15 +47,6 @@ export const JsonLd: React.FC = () => {
           addressCountry: "India",
         },
         hasCredential: [
-          {
-            "@type": "EducationalOccupationalCredential",
-            name: "Bachelor of Technology in Computer Science & Engineering",
-            credentialCategory: "degree",
-            recognizedBy: {
-              "@type": "EducationalOrganization",
-              name: "Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV)",
-            },
-          },
           {
             "@type": "EducationalOccupationalCredential",
             name: "2nd Position • HackDay Hackathon (Google ACM)",
@@ -93,15 +84,11 @@ export const JsonLd: React.FC = () => {
         "@type": "WebSite",
         "@id": `${siteUrl}/#website`,
         name: "Mikul Jain Portfolio",
-        alternateName: [
-          "Mikul Jain",
-          "Mikul Jain Full Stack Developer",
-          "Mikul Jain AITR Indore",
-        ],
+        alternateName: ["Mikul Jain", "Mikul Jain Full Stack Developer", "Mikul Jain AITR Indore"],
         url: siteUrl,
         inLanguage: "en-US",
         description:
-          "Official portfolio and technical case studies of Mikul Jain - Product-Minded Full Stack Developer & Systems Architect.",
+          "Official portfolio and technical case studies of Mikul Jain - Full Stack Developer.",
         publisher: {
           "@id": `${siteUrl}/#person`,
         },
@@ -111,9 +98,9 @@ export const JsonLd: React.FC = () => {
         "@id": `${siteUrl}/#profilepage`,
         url: siteUrl,
         name: "Mikul Jain — Full Stack Developer Portfolio",
-        headline: "DESIGNING THE FUTURE. BUILDING THE DIGITAL WORLD.",
+        headline: "Mikul Jain — Full Stack Developer",
         description:
-          "Official portfolio of Mikul Jain - Product-Minded Full Stack Developer specializing in reliable web systems, systems design, and AI integration.",
+          "Official portfolio of Mikul Jain - Full Stack Developer specializing in reliable web systems, systems design, and AI integration.",
         mainEntity: {
           "@id": `${siteUrl}/#person`,
         },

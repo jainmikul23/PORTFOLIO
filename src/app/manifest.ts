@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mikul Jain — Product-Minded Full Stack Developer",
+    name: "Mikul Jain — Full Stack Developer",
     short_name: "Mikul Jain",
     description:
       "Personal portfolio and technical systems case studies of Mikul Jain - Full Stack Developer.",
     start_url: "/",
     display: "standalone",
-    background_color: "#090A0E",
-    theme_color: "#FF633D",
+    background_color: "#f8f8f6",
+    theme_color: "#f8f8f6",
     icons: [
       {
         src: "/favicon-32x32.png",
@@ -34,4 +34,3 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
-

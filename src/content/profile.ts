@@ -55,7 +55,15 @@ export const rawProfile = {
     },
   ],
   skills: {
-    frontend: ["React", "Next.js", "JavaScript", "TypeScript", "HTML5", "CSS Modules / SCSS", "Three.js"],
+    frontend: [
+      "React",
+      "Next.js",
+      "JavaScript",
+      "TypeScript",
+      "HTML5",
+      "CSS Modules / SCSS",
+      "Three.js",
+    ],
     backend: ["Node.js", "Express", "Python", "Django", "REST APIs"],
     database: ["MySQL", "MongoDB", "Relational Modeling", "ACID Compliance"],
     languages: ["JavaScript", "TypeScript", "Python", "C / C++ (Academic)"],
@@ -93,7 +101,8 @@ export const rawProfile = {
     {
       slug: "healthdost",
       title: "HealthDost: Rural AI Healthcare",
-      tagline: "Health-tech single-page app engineered for rural India with limited physical healthcare access.",
+      tagline:
+        "Health-tech single-page app engineered for rural India with limited physical healthcare access.",
       problem:
         "In rural regions around Indore, physical doctor access is severely constrained by travel distance and clinic shortages. Patients lack immediate triage and emergency navigation.",
       solution:
@@ -103,10 +112,10 @@ export const rawProfile = {
       flagship: true,
       stack: ["React", "TypeScript", "Vite", "Gemini 2.5 Flash", "WebRTC", "OpenStreetMap API"],
       role: "Lead Full Stack & AI Integration Engineer",
-      impact: "Designed for rural Central India with low network overhead and zero server dependency.",
+      impact:
+        "Designed for rural Central India with low network overhead and zero server dependency.",
       links: {
         github: "https://github.com/jainmikul23",
-        live: "TODO: https://...",
       },
       highlights: [
         "Gemini 2.5 Flash medical triage with personalized health scores and vernacular recommendations",
@@ -118,17 +127,19 @@ export const rawProfile = {
     {
       slug: "civic-issue-system",
       title: "Crowdsourced Civic Issue Reporting and Resolution System",
-      tagline: "Municipal grievance pipeline with transparent tracking from citizen reporting to administrative verification.",
+      tagline:
+        "Municipal grievance pipeline with transparent tracking from citizen reporting to administrative verification.",
       problem:
         "Civic issues (potholes, sanitation, water supply) frequently go unattended due to fragmented complaint systems and zero visibility into municipal assignment or resolution proof.",
       solution:
         "Built a crowdsourced civic reporting system with a strict 5-stage lifecycle (Reported → Verified → Assigned → In Progress → Resolved), connecting citizens with administrative resolution workflows.",
       myContribution:
-        "TODO: Contributed to full-stack implementation, authoring formal RGPV UML diagrams (Use Case, DFD Levels 0/1/2, ERD), and designing role-based access for citizens and authorities (Team of 5, July-Dec 2026).",
+        "Contributed to full-stack implementation, authoring formal RGPV UML diagrams (Use Case, DFD Levels 0/1/2, ERD), and designing role-based access for citizens and authorities (Team of 5, July-Dec 2026).",
       flagship: true,
       stack: ["React", "Node.js", "Express", "MySQL", "UML Modeling"],
       role: "Full Stack Engineering Contributor (Team of 5)",
-      impact: "Designed for municipal accountability across citizen reporting and authority resolution stages.",
+      impact:
+        "Designed for municipal accountability across citizen reporting and authority resolution stages.",
       links: {
         github: "https://github.com/jainmikul23",
       },
@@ -142,7 +153,8 @@ export const rawProfile = {
     {
       slug: "online-examination-system",
       title: "Online Examination System",
-      tagline: "Structured assessment platform with formal SRS documentation and synchronized timer engine.",
+      tagline:
+        "Structured assessment platform with formal SRS documentation and synchronized timer engine.",
       problem:
         "Academic testing environments require deterministic timer synchronization, resilient answer caching, and structured multi-section question navigation.",
       solution:
@@ -164,7 +176,8 @@ export const rawProfile = {
     {
       slug: "banking-management-system",
       title: "Banking Management System",
-      tagline: "Core relational banking engine with atomic ledger transfers and 3D glassmorphic dashboard.",
+      tagline:
+        "Core relational banking engine with atomic ledger transfers and 3D glassmorphic dashboard.",
       problem:
         "Financial systems must guarantee zero balance drift and absolute data consistency under concurrent transfer requests.",
       solution:
@@ -186,98 +199,103 @@ export const rawProfile = {
   ],
   journey: [
     {
-      period: "2026 • Internship",
-      title: "Selected — Round 1 • Quantnexaai × GoG Internship",
-      organization: "Quantnexaai <> GeeksforGeeks (GoG)",
-      category: "Internship Recognition",
+      period: "On campus",
+      title: "HackDay · 2nd Position",
+      organization: "AITR ACM Student Chapter & ACM-W, powered by Google",
+      category: "Hackathon",
       description:
-        "Cleared Round 1 selection for the Quantnexaai × GoG internship program with Relay Workspace (relay-workspace.parthnagar.dev), an in-browser code editor, live HTML previewer, and stateful Python/Jupyter notebook analysis workspace.",
-      image: "/images/quantnexaai-intern-round1.jpg",
-      badge: "Round 1 Selected • Quantnexaai <> GoG (Built Relay Workspace)",
-      link: "https://relay-workspace.parthnagar.dev/",
-    },
-    {
-      period: "2023 - Present",
-      title: "B.Tech in Computer Science & Engineering",
-      organization: "Acropolis Institute of Technology and Research (AITR), Indore",
-      category: "Academic Foundation",
-      description:
-        "Maintaining an 8.22 CGPA while mastering core computer science: Data Structures & Algorithms, DBMS, Operating Systems, Computer Networks, and Object-Oriented Software Design.",
+        "I took second place at Acropolis Institute’s HackDay for software design and rapid prototyping.",
+      image: "/images/mikul-hackathon-award.jpg",
+      badge: "HackDay trophy and certificate",
     },
     {
       period: "Jan 2026",
-      title: "Top 10 Teams • CodeSpire 3.0 Finale",
-      organization: "AITR, Google Developer Groups (GDG) On Campus & Hack2Skill",
-      category: "Hackathon Recognition",
+      title: "CodeSpire 3.0 · Top 10",
+      organization: "AITR, Google Developer Groups On Campus & Hack2Skill",
+      category: "Hackathon",
       description:
-        "Awarded Top 10 Teams certificate at CodeSpire 3.0 Finale with Team Hashira for 'Rural Health Helpdesk' — an AI-assisted healthcare platform integrating Gemini API symptom interpretation, doctor triage pathways, and consultation queue scheduling. Evaluated by Prof. (Dr) Kamal Kumar Sethi (HOD CSE) & Ishika Jain (Lead GDG).",
+        "Team Hashira finished in the top ten with Rural Health Helpdesk. We used Gemini to interpret symptoms and built tools to route patients to doctors and manage consultation queues. Prof. (Dr.) Kamal Kumar Sethi and Ishika Jain judged the finale.",
       image: "/images/codespire-top10.jpg",
-      badge: "Top 10 Teams Certificate • GDG On Campus & Hack2Skill",
+      badge: "CodeSpire Top 10 Teams certificate",
       link: "https://www.linkedin.com/posts/mikul-jain-29b6b231a_healthtech-aiinhealthcare-prototyping-ugcPost-7415053328117719040-oeez/",
     },
     {
       period: "2026",
-      title: "Finalist • Kriyeta 36+hr Hackathon",
-      organization: "Kriyeta National Hackathon (Round-2 Finalist)",
-      category: "Hackathon Recognition",
+      title: "Kriyeta · Finalist",
+      organization: "Kriyeta National Hackathon, round two",
+      category: "Hackathon",
       description:
-        "Selected as a Finalist in the grueling 36+ hour national hackathon. Engineered 'Civic Eye' — an AI-driven real-time road damage and pothole detection system combining computer vision with mobile motion sensing for real-time municipal road maintenance alerts.",
+        "I reached the finals with Civic Eye. At the 36+ hour hackathon, I combined computer vision and phone motion sensors to detect potholes and alert municipal road crews.",
       image: "/images/kriyeta-finalist.jpg",
-      badge: "Round-2 Finalist • 36+ Hour National Hackathon",
+      badge: "Kriyeta finalist certificate",
       link: "https://www.linkedin.com/posts/mikul-jain-29b6b231a_hackathon-kriyeta-finalist-ugcPost-7452021778521935872-Ygi1/",
     },
     {
-      period: "HackDay • 2nd Position",
-      title: "2nd Position • HackDay Hackathon",
-      organization: "AITR ACM Student Chapter & ACM-W • Powered by Google",
-      category: "Hackathon Recognition",
+      period: "2026",
+      title: "Quantnexaai × GoG · Round 1",
+      organization: "Quantnexaai × GeeksforGeeks",
+      category: "Internship",
       description:
-        "Secured 2nd Position at HackDay, organized by the AITR ACM Student Chapter and ACM-W (Powered by Google) at Acropolis Institute of Technology and Research, recognized for high-impact software design and rapid engineering execution.",
-      image: "/images/mikul-hackathon-award.jpg",
-      badge: "2nd Position Trophy & Certificate • ACM-W & Google",
+        "I cleared the first round of internship selection with Relay Workspace, a browser editor with live HTML previews and Python notebooks that retain state between runs.",
+      image: "/images/quantnexaai-intern-round1.jpg",
+      badge: "Quantnexaai × GoG selection list",
+      link: "https://relay-workspace.parthnagar.dev/",
     },
     {
-      period: "July - Dec 2026",
-      title: "Civic Issue Reporting System (Minor Project)",
-      organization: "AITR Academic Curriculum • Team of 5",
-      category: "Collaborative Engineering",
+      period: "2023 – Present",
+      title: "B.Tech in Computer Science & Engineering",
+      organization: "Acropolis Institute of Technology and Research (AITR), Indore",
+      category: "Education",
       description:
-        "Led architectural modeling and full-stack development of a municipal grievance resolution platform following rigorous RGPV UML standards.",
+        "My coursework covers data structures, algorithms, databases, operating systems, networks and object-oriented design. My current CGPA is 8.22.",
+    },
+    {
+      period: "Jul – Dec 2026",
+      title: "Civic Issue Reporting System",
+      organization: "AITR minor project, team of five",
+      category: "Team project",
+      description:
+        "I led the architecture and full-stack development of a platform for reporting and resolving municipal complaints. We documented the system using RGPV’s UML standards.",
     },
     {
       period: "2026",
-      title: "HealthDost: Rural AI Healthcare Triage",
-      organization: "Independent Product Engineering",
-      category: "Product Innovation",
+      title: "HealthDost",
+      organization: "Independent development",
+      category: "Solo project",
       description:
-        "Architected and shipped a client-side health application combining Gemini 2.5 Flash medical triage, WebRTC video consultation, and OpenStreetMap hospital routing.",
+        "I built a browser app for rural healthcare with Gemini 2.5 Flash for symptom triage, WebRTC for video consultations and OpenStreetMap for directions to hospitals.",
     },
   ],
   interests: [
     {
       name: "Cricket",
       category: "Sport & Strategy",
-      reflection: "Strategic field placements and tactical patience under pressure mirror architectural planning in distributed systems.",
+      reflection:
+        "Strategic field placements and tactical patience under pressure mirror architectural planning in distributed systems.",
     },
     {
       name: "Football",
       category: "High-Paced Collaboration",
-      reflection: "Fast situational awareness, teamwork, and knowing when to pass or take the shot.",
+      reflection:
+        "Fast situational awareness, teamwork, and knowing when to pass or take the shot.",
     },
     {
       name: "Hiking & Rafting",
       category: "Adventures in Nature",
-      reflection: "Navigating mountain trails and turbulent rapids instills adaptability and calm decision-making when conditions change.",
+      reflection:
+        "Navigating mountain trails and turbulent rapids instills adaptability and calm decision-making when conditions change.",
     },
     {
       name: "Cinema & Reading",
       category: "Storytelling & Perspectives",
-      reflection: "Analyzing director vision, world-building, and character arcs informs how I approach digital storytelling and UX.",
+      reflection:
+        "Analyzing director vision, world-building, and character arcs informs how I approach digital storytelling and UX.",
     },
     {
       name: "Music",
       category: "Focus & Rhythm",
-      reflection: "The soundtrack to deep flow states during late-night debugging and system architecture design.",
+      reflection:
+        "The soundtrack to deep flow states during late-night debugging and system architecture design.",
     },
   ],
   links: {

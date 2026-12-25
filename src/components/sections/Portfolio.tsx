@@ -2,621 +2,402 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
-import { haptic } from "@/lib/haptics";
 import { profile } from "@/content/profile";
-import {
-  ArrowRight,
-  ArrowUp,
-  ArrowUpRight,
-  Clock,
-  HeartPulse,
-  MapPin,
-  Orbit,
-  Pause,
-  Play,
-  Plus,
-  ShieldCheck,
-} from "lucide-react";
-import { GitHubIcon, LinkedInIcon, RelayBrandIcon } from "@/components/ui/BrandIcons";
+import { KineticPrint } from "@/components/ui/KineticPrint";
+import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
 import { Contact } from "./Contact";
 import { Journey } from "./Journey";
 import styles from "./Portfolio.module.css";
 
 const OrbitCore = dynamic(() => import("@/components/three/OrbitCore"), { ssr: false });
 
-const PROJECT_DISPLAY: Record<
-  string,
-  { name: string; category: string; visualClass: string; badge?: string }
-> = {
+const projects: Record<string, { name: string; category: string; summary: string }> = {
   "relay-workspace": {
     name: "Relay Workspace",
-    category: "DEVTOOLS · INTERNSHIP SELECTED",
-    visualClass: "visualRelay",
-    badge: "ROUND 1 INTERNSHIP SELECTED",
+    category: "Developer tools",
+    summary:
+      "A browser workspace for writing code, running Python notebooks and exploring CSV files without a local setup.",
   },
   healthdost: {
     name: "HealthDost",
-    category: "HEALTHCARE · AI",
-    visualClass: "visual0",
+    category: "Healthcare",
+    summary:
+      "Symptom assessment, video consultations and a hospital locator for people in rural India.",
   },
   "civic-issue-system": {
     name: "Civic Issue System",
-    category: "CIVIC TECH · FULL STACK",
-    visualClass: "visual1",
+    category: "Civic tech",
+    summary:
+      "A way for residents and municipal teams to track a complaint from the first report to a verified fix.",
   },
   "online-examination-system": {
     name: "Online Examination",
-    category: "EDUCATION · FRONTEND",
-    visualClass: "visual2",
+    category: "Education",
+    summary:
+      "A timed exam interface that keeps answers in place as students move between sections.",
   },
   "banking-management-system": {
     name: "Banking Management",
-    category: "FINTECH · BACKEND",
-    visualClass: "visual3",
+    category: "Finance",
+    summary:
+      "A Django backend for account statements, loan schedules and transfers that update both accounts together.",
   },
 };
 
+function Monogram() {
+  return (
+    <a href="#hero" className={styles.monogram} aria-label="Mikul Jain home">
+      <svg viewBox="0 0 60 34" width="60" height="34" aria-hidden="true" fill="currentColor">
+        <path d="M0 32 7 2h9l4 14L30 2h10l-7 30h-9l4-17-10 13h-2l-4-13-4 17Z" />
+        <path d="M44 2h15l-4.4 19C52.8 29 49 32 41 32h-5.5l1.8-7.6h3.3c3 0 4.4-1.1 5-4L48 9.5h-5.7Z" />
+      </svg>
+    </a>
+  );
+}
+
+function Arrow({ direction = "out" }: { direction?: "out" | "down" | "up" }) {
+  return (
+    <span className={styles.arrow} data-direction={direction} aria-hidden="true">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      >
+        <path d="M1 10h17M10 2l8 8-8 8" />
+      </svg>
+    </span>
+  );
+}
+
+const localTime = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+function Location() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const tick = () => setTime(localTime.format(new Date()));
+    tick();
+    const timer = window.setInterval(tick, 10000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <p className={styles.location}>
+      <svg width="19" height="19" viewBox="-10 -10 20 20" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <path
+            key={i}
+            d="M0-10V10"
+            transform={`rotate(${i * 30})`}
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+        ))}
+      </svg>
+      Indore, India <span>/</span> <time>{time} IST</time>
+    </p>
+  );
+}
+
+function SocialLinks() {
+  return (
+    <div className={styles.socials}>
+      <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
+        GitHub <Arrow />
+      </a>
+      <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
+        LinkedIn <Arrow />
+      </a>
+    </div>
+  );
+}
+
+function Hero() {
+  const [orbit, setOrbit] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  return (
+    <section id="hero" className={styles.hero}>
+      <div className={styles.heroCopy}>
+        <Location />
+        <h1>
+          <span className={styles.name}>
+            Mikul Jain
+            <i aria-hidden="true" />
+          </span>
+          <span className={styles.role}>Full stack developer</span>
+        </h1>
+        <p className={styles.intro}>
+          I’m a computer science student building developer tools and web apps for rural healthcare.
+        </p>
+        <div className={styles.heroActions}>
+          <a className={styles.primaryButton} data-haptic="impact" href="#projects">
+            Explore my work <Arrow direction="down" />
+          </a>
+          <a className={styles.quietLink} href="#about">
+            About me <Arrow />
+          </a>
+        </div>
+      </div>
+      <div className={styles.art} id="art">
+        {(!orbit || !ready || failed) && (
+          <ParticlePhoto
+            priority
+            cutout
+            src="/mikul-jain.jpg"
+            alt="Mikul Jain wearing sunglasses"
+          />
+        )}
+        {orbit && !failed && (
+          <div
+            className={styles.orbit}
+            data-ready={ready || undefined}
+            role="img"
+            aria-label="Interactive 3D glass orbit"
+          >
+            <OrbitCore
+              paused={paused}
+              onReady={() => setReady(true)}
+              onError={() => setFailed(true)}
+            />
+          </div>
+        )}
+      </div>
+      <div className={styles.heroBottom}>
+        <SocialLinks />
+        <a className={styles.discover} href="#projects">
+          <span /> Scroll to explore
+        </a>
+        <div className={styles.controls}>
+          {failed ? (
+            <span role="status">Orbit unavailable</span>
+          ) : (
+            <>
+              {orbit && !ready && (
+                <span role="status" className={styles.loading}>
+                  Loading…
+                </span>
+              )}
+              {orbit && ready && (
+                <button type="button" className={styles.pause} onClick={() => setPaused(!paused)}>
+                  {paused ? "Resume" : "Pause"}
+                </button>
+              )}
+              <div role="group" aria-label="Interactive artwork" className={styles.switch}>
+                <button
+                  type="button"
+                  aria-controls="art"
+                  aria-pressed={!orbit}
+                  aria-disabled={!orbit}
+                  onClick={() => setOrbit(false)}
+                >
+                  Particles
+                </button>
+                <button
+                  type="button"
+                  aria-controls="art"
+                  aria-pressed={orbit}
+                  onClick={() => {
+                    if (!orbit) {
+                      setReady(false);
+                      setOrbit(true);
+                      setPaused(false);
+                    }
+                  }}
+                  aria-disabled={orbit}
+                >
+                  Orbit
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Work() {
+  return (
+    <section id="projects" className={styles.work}>
+      <div className={styles.sectionHeading} data-reveal>
+        <p className={styles.eyebrow}>01 &nbsp;/&nbsp; Portfolio</p>
+        <h2>Selected work</h2>
+      </div>
+      <div className={styles.projectGrid}>
+        {profile.projects.map((project, index) => {
+          const meta = projects[project.slug] ?? {
+            name: project.title,
+            category: "Web app",
+            summary: project.tagline,
+          };
+          return (
+            <article className={styles.project} data-reveal key={project.slug}>
+              <Link
+                href={`/projects/${project.slug}`}
+                aria-label={`Explore ${meta.name}`}
+                className={styles.projectLink}
+                data-haptic="medium"
+              >
+                <div className={styles.visual}>
+                  <span>
+                    0{index + 1} / {meta.category}
+                  </span>
+                  <div className={styles.print}>
+                    <KineticPrint slug={project.slug} />
+                  </div>
+                </div>
+                <div className={styles.projectInfo}>
+                  <h3>
+                    {meta.name}
+                    <Arrow />
+                  </h3>
+                  <p>{meta.summary}</p>
+                  <div className={styles.stack}>{project.stack.slice(0, 3).join("  /  ")}</div>
+                </div>
+              </Link>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className={styles.about}>
+      <div className={styles.photo} data-reveal>
+        <ParticlePhoto src="/mikul-jain.jpg" alt="Mikul Jain outdoors by the water" />
+      </div>
+      <div className={styles.aboutCopy} data-reveal>
+        <p className={styles.eyebrow}>02 &nbsp;/&nbsp; About me</p>
+        <h2>Behind the code</h2>
+        <p>
+          I’m studying computer science and engineering at Acropolis Institute of Technology and
+          Research in Indore. My current CGPA is {profile.education.cgpa}.
+        </p>
+        <p>
+          I like working on both sides of an app. For Relay, that meant building an editor in React
+          and figuring out how to keep Python variables alive between notebook cells.
+        </p>
+        <p>
+          Away from the keyboard, I’m usually watching a film, playing cricket or planning my next
+          hike.
+        </p>
+        <dl className={styles.toolkit}>
+          {[
+            ["Interface", "React, Next.js, TypeScript, Three.js"],
+            ["Backend", "Node.js, Express, Python, Django"],
+            ["Data", "MySQL, MongoDB"],
+          ].map(([label, tools]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{tools}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 export function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
-  const [orbitPaused, setOrbitPaused] = useState(false);
-  const [orbitReady, setOrbitReady] = useState(false);
   useEffect(() => {
     initGSAP();
-    const media = gsap.matchMedia();
+    const media = gsap.matchMedia(root);
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      let heroEntered = false;
-      let fallbackTimer: number | undefined;
-      let playHeroEntry: (() => void) | undefined;
-
-      const context = gsap.context(() => {
-        // Stage hero elements behind lifting loader curtain for seamless spring bounce entrance
-        gsap.set(`.${styles.hero}`, { scale: 0.965, y: 18, transformOrigin: "center top" });
-        gsap.set(`.${styles.aura}`, { scale: 0.72, opacity: 0 });
-        gsap.set(`.${styles.navigation}`, { y: -36, scale: 0.94, opacity: 0 });
-        gsap.set("[data-entry]", { y: 44, scale: 0.96, opacity: 0 });
-        gsap.set(`.${styles.heroActions} > a`, { y: 22, scale: 0.86, opacity: 0 });
-        gsap.set(`.${styles.orbitStage}`, { scale: 0.72, y: 38, rotate: -10, opacity: 0 });
-
-        playHeroEntry = () => {
-          if (heroEntered) return;
-          heroEntered = true;
-
-          gsap
-            .timeline()
-            .to(
-              `.${styles.hero}`,
-              {
-                scale: 1,
-                y: 0,
-                duration: 1.05,
-                ease: "power4.out",
-                clearProps: "transform",
-              },
-              0,
-            )
-            .to(
-              `.${styles.aura}`,
-              {
-                scale: 1,
-                opacity: 1,
-                duration: 1.15,
-                ease: "power3.out",
-              },
-              0.05,
-            )
-            .to(
-              `.${styles.navigation}`,
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.95,
-                ease: "back.out(1.6)",
-              },
-              0.08,
-            )
-            .to(
-              "[data-entry]",
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 1.05,
-                stagger: 0.075,
-                ease: "back.out(1.25)",
-              },
-              0.12,
-            )
-            .to(
-              `.${styles.heroActions} > a`,
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 1.15,
-                stagger: 0.08,
-                ease: "elastic.out(1, 0.65)",
-              },
-              0.32,
-            )
-            .to(
-              `.${styles.orbitStage}`,
-              {
-                scale: 1,
-                y: 0,
-                rotate: 0,
-                opacity: 1,
-                duration: 1.4,
-                ease: "elastic.out(1, 0.68)",
-              },
-              0.18,
-            );
-        };
-
+      gsap.utils
+        .toArray<HTMLElement>("[data-reveal]")
+        .forEach((el) => revealOnScroll(el, { y: 25, duration: 0.72, start: "top 96%" }));
+      gsap.utils.toArray<HTMLElement>(`.${styles.print}`).forEach((print) => {
         gsap.fromTo(
-          `.${styles.aura}`,
-          { y: 0 },
+          print,
+          { yPercent: 5 },
           {
-            y: 180,
+            yPercent: -5,
             ease: "none",
             scrollTrigger: {
-              trigger: `.${styles.hero}`,
-              start: "top top",
+              trigger: print.parentElement,
+              start: "top bottom",
               end: "bottom top",
-              scrub: 1.4,
+              scrub: 0.38,
             },
           },
         );
-        gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-          revealOnScroll(el, { y: 45, duration: 1 });
-        });
-
-        const projectCards = gsap.utils.toArray<HTMLElement>(`.${styles.project}`);
-        projectCards.forEach((card, index) => {
-          revealOnScroll(card, {
-            y: 68,
-            scale: 0.95,
-            duration: 0.95,
-            start: "top 92%",
-            onEnter: () => haptic.cardReveal(),
-          });
-
-          // Continuous 3D sticky-deck compression when the next card scrolls over this card
-          const nextCard = projectCards[index + 1];
-          const cardSurface = card.querySelector(`.${styles.projectLink}`) as HTMLElement | null;
-          if (nextCard && cardSurface) {
-            const targetScale = 0.89 + index * 0.022;
-            gsap.fromTo(
-              cardSurface,
-              {
-                scale: 1,
-                rotateX: 0,
-                filter: "brightness(1)",
-                transformPerspective: 1400,
-              },
-              {
-                scale: targetScale,
-                rotateX: -2.4,
-                filter: "brightness(0.95)",
-                ease: "none",
-                scrollTrigger: {
-                  trigger: nextCard,
-                  start: "top 86%",
-                  end: "top 20%",
-                  scrub: 0.65,
-                },
-              },
-            );
-          }
-
-          const artwork = card.querySelector(
-            `.${styles.projectVisual} > div:first-child`,
-          ) as HTMLElement | null;
-          if (artwork) {
-            gsap.fromTo(
-              artwork,
-              { y: 18 },
-              {
-                y: -18,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1,
-                },
-              },
-            );
-          }
-        });
-
-        revealOnScroll(`.${styles.aboutFacts} > div`, {
-          trigger: `.${styles.aboutFacts}`,
-          y: 24,
-          duration: 0.85,
-          stagger: 0.12,
-          start: "top 90%",
-        });
-      }, root);
-
-      const handleLoaded = () => playHeroEntry?.();
-      if (document.documentElement.dataset.portfolioLoaded === "true") {
-        handleLoaded();
-      } else {
-        window.addEventListener("portfolio:loaded", handleLoaded, { once: true });
-        // Safety fallback if LoadingScreen is skipped or slow fonts timeout
-        fallbackTimer = window.setTimeout(handleLoaded, 2900);
-      }
-
-      return () => {
-        window.removeEventListener("portfolio:loaded", handleLoaded);
-        if (fallbackTimer) window.clearTimeout(fallbackTimer);
-        context.revert();
-      };
+      });
     });
+    media.add(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const surfaces = gsap.utils.toArray<HTMLElement>(`.${styles.visual}`);
+        const cleanups = surfaces.map((surface) => {
+          let frame = 0;
+          const track = (event: PointerEvent) => {
+            if (event.pointerType !== "mouse") return;
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+              const box = surface.getBoundingClientRect();
+              surface.style.setProperty("--x", `${event.clientX - box.left}px`);
+              surface.style.setProperty("--y", `${event.clientY - box.top}px`);
+              if (!surface.hasAttribute("data-tracking")) surface.dataset.tracking = "";
+            });
+          };
+          const leave = () => {
+            cancelAnimationFrame(frame);
+            delete surface.dataset.tracking;
+          };
+          surface.addEventListener("pointermove", track);
+          surface.addEventListener("pointerleave", leave);
+          return () => {
+            leave();
+            surface.removeEventListener("pointermove", track);
+            surface.removeEventListener("pointerleave", leave);
+          };
+        });
+        return () => cleanups.forEach((cleanup) => cleanup());
+      },
+    );
     return () => media.revert();
   }, []);
-
-  const tilt = (event: React.PointerEvent<HTMLElement>) => {
-    if (
-      event.pointerType !== "mouse" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const card = event.currentTarget;
-    const box = card.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width;
-    const y = (event.clientY - box.top) / box.height;
-    card.style.setProperty("--mx", `${x * 100}%`);
-    card.style.setProperty("--my", `${y * 100}%`);
-    gsap.to(card, {
-      rotateY: (x - 0.5) * 5,
-      rotateX: (0.5 - y) * 5,
-      duration: 0.65,
-      ease: "power2.out",
-    });
-  };
-
   return (
     <div ref={root} className={styles.portfolio}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
       <header className={styles.navigation}>
-        <a href="#hero" className={styles.wordmark} aria-label="Mikul Jain home">
-          mikul<span>®</span>
-        </a>
+        <Monogram />
         <nav aria-label="Main navigation">
           <a href="#projects">Work</a>
           <a href="#about">About</a>
           <a href="#journey">Awards</a>
-          <a href="#contact" className={styles.navContact}>
-            Let’s talk
-          </a>
         </nav>
+        <a href="#contact" className={styles.navContact}>
+          Let’s talk <Arrow />
+        </a>
       </header>
-      <main id="main-content">
-        <section id="hero" className={styles.hero}>
-          <div className={styles.aura} aria-hidden="true" />
-          <div className={styles.heroTop} data-entry>
-            <span>FULL STACK DEVELOPER</span>
-            <span>BASED IN INDORE, INDIA</span>
-          </div>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow} data-entry>
-              COMPUTER SCIENCE · AITR, INDORE
-            </p>
-            <h1 data-entry>
-              Mikul Jain
-              <br />
-              <span>Full stack developer</span>
-            </h1>
-            <p className={styles.intro} data-entry>
-              I’m a Computer Science student in Indore. I build web applications with React,
-              Next.js, Python, and MySQL.
-            </p>
-            <div className={styles.heroActions} data-entry>
-              <a
-                className={styles.primaryButton}
-                href="#projects"
-                onClick={() => haptic.impact()}
-              >
-                <span>Explore my work</span>
-                <ArrowRight size={16} aria-hidden="true" />
-              </a>
-              <a
-                className={styles.quietLink}
-                href="#about"
-                onClick={() => haptic.selection()}
-              >
-                A little about me
-              </a>
-            </div>
-          </div>
-          <div
-            className={styles.orbitStage}
-            role="img"
-            aria-label="Interactive 3D Glass Orbit Core representing distributed systems architecture"
-          >
-            <div
-              className={`${styles.orbitFallback} ${orbitReady ? styles.orbitFallbackHidden : ""}`}
-              aria-hidden="true"
-            />
-            <OrbitCore paused={orbitPaused} onReady={() => setOrbitReady(true)} />
-          </div>
-          <div className={styles.objectCaption} data-entry>
-            <Orbit size={15} className={styles.cross} aria-hidden="true" />
-            <span>
-              GLASS ORBIT CORE
-              <br />
-              <small>Distributed systems in motion</small>
-            </span>
-            <button
-              type="button"
-              className={styles.orbitPauseBtn}
-              onClick={() => {
-                haptic.selection();
-                setOrbitPaused((prev) => !prev);
-              }}
-            >
-              {orbitPaused ? (
-                <Play size={10} aria-hidden="true" />
-              ) : (
-                <Pause size={10} aria-hidden="true" />
-              )}
-              <span>{orbitPaused ? "Resume" : "Pause"}</span>
-            </button>
-          </div>
-          <div className={styles.heroBottom} data-entry>
-            <span>
-              SCROLL TO DISCOVER <span className={styles.scrollLine} />
-            </span>
-            <span>REACT · NEXT.JS · PYTHON</span>
-          </div>
-        </section>
-        <div className={styles.techStrip}>
-          <span>TECH STACK</span>
-          <p>
-            React <i>·</i> Next.js <i>·</i> TypeScript <i>·</i> Python <i>·</i> MySQL <i>·</i>{" "}
-            Three.js
-          </p>
-        </div>
-        <section id="projects" className={styles.work}>
-          <div className={styles.sectionHeading} data-reveal>
-            <div>
-              <p className={styles.eyebrow}>SELECTED WORK</p>
-              <h2>Projects</h2>
-            </div>
-            <p>
-              Web applications I’ve built for browser IDEs, healthcare, civic reporting,
-              examinations, and banking.
-            </p>
-          </div>
-          <div className={styles.projectGrid}>
-            {profile.projects.map((project, index) => {
-              const meta = PROJECT_DISPLAY[project.slug] ?? {
-                name: project.title,
-                category: "ENGINEERING",
-                visualClass: `visual${index % 4}`,
-              };
-              const isRelay = project.slug === "relay-workspace";
-
-              return (
-                <article
-                  key={project.slug}
-                  className={styles.project}
-                  style={{ "--card-index": index } as React.CSSProperties}
-                  onPointerMove={tilt}
-                  onPointerLeave={(e) => {
-                    gsap.to(e.currentTarget, {
-                      rotateX: 0,
-                      rotateY: 0,
-                      duration: 0.8,
-                      ease: "elastic.out(1,.6)",
-                    });
-                  }}
-                >
-                  <Link
-                    href={`/projects/${project.slug}`}
-                    className={styles.projectLink}
-                    aria-label={`Explore ${meta.name}`}
-                    data-haptic="heavy"
-                    onClick={() => haptic.heavy()}
-                  >
-                    <div
-                      className={`${styles.projectVisual} ${styles[meta.visualClass] ?? styles.visual0}`}
-                    >
-                      {isRelay ? (
-                        <div className={styles.relayMock}>
-                          <div className={styles.relayTop}>
-                            <span className={styles.relayBrandWrap}>
-                              <RelayBrandIcon size={20} />
-                              <span>Relay</span>
-                            </span>
-                            <small>relay-workspace.parthnagar.dev</small>
-                          </div>
-                          <div className={styles.relayWindow}>
-                            <div className={styles.relayTabs}>
-                              <span>notebook.ipynb</span>
-                              <span>preview.html</span>
-                            </div>
-                            <strong>
-                              Write, run &amp;
-                              <br />
-                              preview code.
-                            </strong>
-                            <small>MONACO EDITOR · PYTHON KERNEL · CSV ANALYTICS</small>
-                          </div>
-                        </div>
-                      ) : project.slug === "healthdost" ? (
-                        <div className={styles.healthMock}>
-                          <span>
-                            healthdost
-                            <HeartPulse size={18} aria-hidden="true" />
-                          </span>
-                          <p>
-                            Rural healthcare
-                            <br />
-                            assistance.
-                          </p>
-                          <div className={styles.healthWave}>
-                            <Plus size={42} strokeWidth={2.2} aria-hidden="true" />
-                          </div>
-                          <small>AI-ASSISTED HEALTHCARE</small>
-                        </div>
-                      ) : project.slug === "civic-issue-system" ? (
-                        <div className={styles.civicMock}>
-                          <div className={styles.mapGrid} />
-                          <span className={styles.mapPin}>
-                            <MapPin size={18} strokeWidth={2.2} aria-hidden="true" />
-                          </span>
-                          <div className={styles.mapTicket}>
-                            <span>Community report</span>
-                            <strong>
-                              Report and track
-                              <br />
-                              civic issues.
-                            </strong>
-                            <small>Reported · Verified · Resolved</small>
-                          </div>
-                        </div>
-                      ) : project.slug === "online-examination-system" ? (
-                        <div className={styles.examMock}>
-                          <span>ONLINE EXAMINATION</span>
-                          <strong>
-                            Questions, answers,
-                            <br />
-                            and timed tests.
-                          </strong>
-                          <div>
-                            <b>Question 08</b>
-                            <span className={styles.examTimer}>
-                              <Clock size={11} aria-hidden="true" />
-                              24:59
-                            </span>
-                          </div>
-                          <i />
-                          <i />
-                          <i />
-                        </div>
-                      ) : (
-                        <div className={styles.bankMock}>
-                          <span>BANKING MANAGEMENT</span>
-                          <div className={styles.bankCard}>
-                            <span className={styles.bankCardTop}>
-                              <span>MJ / BANKING</span>
-                              <ShieldCheck size={16} aria-hidden="true" />
-                            </span>
-                            <strong>Accounts &amp; transfers.</strong>
-                            <small>ATOMIC TRANSACTIONS · PRECISE BY DESIGN</small>
-                          </div>
-                        </div>
-                      )}
-                      <span className={styles.previewLabel}>
-                        {meta.badge ?? "INTERFACE CONCEPT"}
-                      </span>
-                    </div>
-                    <div className={styles.projectInfo}>
-                      <span>{meta.category}</span>
-                      <h3>
-                        {meta.name}
-                        <span className={styles.viewProjectLabel}>
-                          View project
-                          <ArrowUpRight size={14} aria-hidden="true" />
-                        </span>
-                      </h3>
-                      <p>{project.tagline}</p>
-                      <div className={styles.tags}>
-                        {project.stack.slice(0, 3).map((tag) => (
-                          <span key={tag}>{tag}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-        <section id="about" className={styles.about}>
-          <div className={styles.portrait} data-reveal>
-            <Image
-              src="/mikul-jain.jpg"
-              alt="Mikul Jain outdoors by the water"
-              width={1024}
-              height={1014}
-              loading="lazy"
-              sizes="(max-width: 640px) 88vw, 38vw"
-            />
-            <span>MIKUL JAIN · INDORE, INDIA</span>
-          </div>
-          <div className={styles.aboutCopy} data-reveal>
-            <p className={styles.eyebrow}>ABOUT ME</p>
-            <h2>
-              Computer Science
-              <br />
-              <span>at AITR, Indore.</span>
-            </h2>
-            <p>
-              I’m studying B.Tech in Computer Science &amp; Engineering at Acropolis Institute of
-              Technology and Research, Indore, with an 8.22 CGPA.
-            </p>
-            <p>
-              I work with React, Next.js, Node.js, Python, and MySQL. My projects include
-              HealthDost, a civic issue reporting system, an examination platform, and a banking
-              management system.
-            </p>
-            <p>
-              Outside development, I enjoy cricket, football, hiking, rafting, films, reading, and
-              music.
-            </p>
-            <div className={styles.aboutFacts}>
-              <div>
-                <strong>8.22</strong>
-                <span>CGPA · Computer Science</span>
-              </div>
-              <div>
-                <strong>Top 10</strong>
-                <span>CodeSpire 3.0 · Team Hashira</span>
-              </div>
-            </div>
-            <a
-              className={`${styles.quietLink} ${styles.iconLink}`}
-              href={profile.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <GitHubIcon size={15} />
-              <span>Find me on GitHub</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-        </section>
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <Work />
+        <About />
         <Journey />
         <Contact />
       </main>
       <footer className={styles.footer}>
-        <a href="#hero" className={styles.wordmark}>
-          mikul<span>®</span>
-        </a>
         <span>© {new Date().getFullYear()} Mikul Jain</span>
-        <div>
-          <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className={styles.iconLink}>
-            <GitHubIcon size={14} />
-            <span>GitHub</span>
-          </a>
-          <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer" className={styles.iconLink}>
-            <LinkedInIcon size={14} />
-            <span>LinkedIn</span>
-          </a>
-          <a href="#hero" className={styles.iconLink}>
-            <span>Back to top</span>
-            <ArrowUp size={13} aria-hidden="true" />
-          </a>
-        </div>
+        <SocialLinks />
+        <a href="#hero">
+          Back to top <Arrow direction="up" />
+        </a>
       </footer>
     </div>
   );

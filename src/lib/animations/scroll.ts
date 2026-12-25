@@ -14,15 +14,14 @@ export function initSmoothScroll(): Lenis | null {
 
   initGSAP();
 
-  // Ultra-smooth buttery scroll with zero friction
   const lenis = new Lenis({
-    duration: 1.35,
+    duration: 0.88,
     easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     orientation: "vertical",
     gestureOrientation: "vertical",
     smoothWheel: true,
     wheelMultiplier: 1.0,
-    touchMultiplier: 1.8,
+    touchMultiplier: 1,
     infinite: false,
   });
 
@@ -42,14 +41,22 @@ export function initSmoothScroll(): Lenis | null {
 
   // Delegated smooth scroll for any internal anchor link
   clickHandler = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)
+      return;
     const target = (e.target as HTMLElement).closest('a[href^="#"]');
     if (!target) return;
     const href = target.getAttribute("href");
     if (href && href.startsWith("#") && href.length > 1) {
-      const element = document.querySelector(href);
+      const element = document.getElementById(href.slice(1));
       if (element) {
         e.preventDefault();
-        lenis.scrollTo(element as HTMLElement, { offset: -60, duration: 1.2 });
+        lenis.scrollTo(element, {
+          duration: 0.86,
+          onComplete: () => {
+            if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
+            element.focus({ preventScroll: true });
+          },
+        });
       }
     }
   };

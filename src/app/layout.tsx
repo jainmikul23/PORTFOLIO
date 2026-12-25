@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk, Playfair_Display } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "@/styles/globals.css";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -16,65 +16,25 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-playfair",
-  weight: ["400", "600"],
-});
-
 export const viewport: Viewport = {
-  themeColor: "#e4f0e7",
-  colorScheme: "light dark",
+  themeColor: "#f8f8f6",
+  colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
   title: {
-    default: "Mikul Jain | Product-Minded Full Stack Developer & Systems Architect",
+    default: "Mikul Jain | Full Stack Developer",
     template: "%s | Mikul Jain",
   },
   description:
-    "Official portfolio of Mikul Jain - Full Stack Developer and Computer Science Engineer (AITR Indore). Building distributed systems, AI workflows, Next.js applications, and 60 FPS interactive web experiences.",
-  keywords: [
-    "Mikul Jain",
-    "Mikul Jain Portfolio",
-    "Mikul Jain AITR",
-    "Mikul Jain Indore",
-    "Mikul Jain Developer",
-    "Mikul Jain Full Stack Developer",
-    "Mikul Jain Software Engineer",
-    "Product-Minded Full Stack Developer",
-    "Systems Architect Mikul Jain",
-    "HealthDost Mikul Jain",
-    "Civic Issue System Mikul Jain",
-    "Banking Management System Mikul Jain",
-    "Online Examination System Mikul Jain",
-    "AITR Indore",
-    "Acropolis Institute of Technology and Research",
-    "Acropolis Institute Indore Computer Science",
-    "RGPV Computer Science Engineer",
-    "Next.js Developer India",
-    "Three.js Developer Indore",
-    "WebGL Creative Developer",
-    "Full Stack Web Developer India",
-    "AI Integration Specialist",
-    "Gemini 2.5 Flash HealthDost",
-    "Distributed Systems Architect Indore",
-    "MERN Stack Developer Indore",
-    "Python Django Developer Indore",
-    "Top Engineering Students AITR",
-    "HackDay 2nd Position Winner Google ACM",
-    "Mikul Jain GitHub",
-    "Mikul Jain LinkedIn",
-    "Hire Full Stack Developer",
-    "Best Portfolio Website 2026",
-  ],
+    "Mikul Jain is a full stack developer and computer science student at AITR in Indore. Explore his projects, hackathon awards and interactive portfolio.",
+  keywords: ["Mikul Jain", "Full Stack Developer", "Indore", "AITR", "React", "Python", "Next.js"],
   other: {
     "llms-txt": "/llms.txt",
     "ai-summary":
-      "Mikul Jain is a Product-Minded Full Stack Developer & Systems Architect from Indore (AITR). Specializing in Next.js 15, TypeScript, WebGL 2, distributed systems, and AI workflows.",
+      "Mikul Jain is a Full Stack Developer from Indore (AITR). Specializing in Next.js 15, TypeScript, WebGL 2, distributed systems, and AI workflows.",
   },
   authors: [{ name: "Mikul Jain", url: "https://mikuljain.vercel.app" }],
   creator: "Mikul Jain",
@@ -95,17 +55,16 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Mikul Jain | Product-Minded Full Stack Developer & Systems Architect",
-    description:
-      "I don't just write code. I turn ideas into experiences. Explore flagship systems, architecture case studies, and engineering philosophy.",
+    title: "Mikul Jain | Full Stack Developer",
+    description: "Explore Mikul’s browser IDE, rural healthcare app and other web projects.",
     url: "https://mikuljain.vercel.app",
     siteName: "Mikul Jain Portfolio",
     images: [
       {
         url: "/mikul-jain.jpg",
-        width: 1024,
-        height: 1014,
-        alt: "Mikul Jain - Product-Minded Full Stack Developer",
+        width: 800,
+        height: 800,
+        alt: "Mikul Jain - Full Stack Developer",
       },
     ],
     locale: "en_US",
@@ -113,9 +72,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mikul Jain | Product-Minded Full Stack Developer",
-    description:
-      "Full Stack Developer combining product thinking, resilient system design, and modern web craft.",
+    title: "Mikul Jain | Full Stack Developer",
+    description: "Full stack developer and computer science student in Indore, India.",
     images: ["/mikul-jain.jpg"],
   },
   icons: {
@@ -137,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       data-theme="light"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${playfair.variable}`}
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -149,7 +107,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {/* AI Agent & LLM Ingestion Standards */}
         <link rel="help" href="/llms.txt" type="text/markdown" title="LLMs Summary" />
-        <link rel="alternate" href="/llms-full.txt" type="text/markdown" title="LLMs Full Dossier" />
+        <link
+          rel="alternate"
+          href="/llms-full.txt"
+          type="text/markdown"
+          title="LLMs Full Dossier"
+        />
 
         {/* Search Engine & AI Knowledge Graph Schema (SSR rendered for instant crawler discovery) */}
         <JsonLd />
