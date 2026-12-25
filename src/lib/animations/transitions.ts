@@ -1,7 +1,10 @@
 import { gsap } from "./gsap";
 import { prefersReducedMotion } from "./config";
 
-export function pageFadeIn(container: HTMLElement, onComplete?: () => void): gsap.core.Tween | null {
+export function pageFadeIn(
+  container: HTMLElement,
+  onComplete?: () => void,
+): gsap.core.Tween | null {
   if (prefersReducedMotion()) {
     onComplete?.();
     return null;
@@ -19,7 +22,10 @@ export function pageFadeIn(container: HTMLElement, onComplete?: () => void): gsa
   );
 }
 
-export function pageFadeOut(container: HTMLElement, onComplete?: () => void): gsap.core.Tween | null {
+export function pageFadeOut(
+  container: HTMLElement,
+  onComplete?: () => void,
+): gsap.core.Tween | null {
   if (prefersReducedMotion()) {
     onComplete?.();
     return null;
@@ -32,4 +38,3 @@ export function pageFadeOut(container: HTMLElement, onComplete?: () => void): gs
     onComplete,
   });
 }
-

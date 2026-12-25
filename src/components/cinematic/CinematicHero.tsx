@@ -7,15 +7,7 @@ import { gsap, ScrollTrigger, initGSAP } from "@/lib/animations/gsap";
 import { prefersReducedMotion } from "@/lib/animations/config";
 import { haptic } from "@/lib/haptics";
 import { profile } from "@/content/profile";
-import {
-  ArrowRight,
-  Sparkles,
-  Terminal,
-  Layers,
-  Code2,
-  ChevronDown,
-  Mail,
-} from "lucide-react";
+import { ArrowRight, Sparkles, Terminal, Layers, Code2, ChevronDown, Mail } from "lucide-react";
 import styles from "./CinematicHero.module.css";
 
 const DECK_ITEMS = [
@@ -163,8 +155,7 @@ export const CinematicHero: React.FC = () => {
     const targetProgress = targets[cardIdx] || 0;
     const isMobile = window.innerWidth <= 768;
     const scrollDist = window.innerHeight * (isMobile ? 2.8 : 3.6);
-    const targetScrollY =
-      sectionRef.current.offsetTop + targetProgress * scrollDist;
+    const targetScrollY = sectionRef.current.offsetTop + targetProgress * scrollDist;
 
     window.scrollTo({
       top: targetScrollY,
@@ -237,13 +228,12 @@ export const CinematicHero: React.FC = () => {
               <p className={styles.masterHeadline}>
                 DESIGNING THE FUTURE.
                 <br />
-                <span className={styles.orangeAccent}>
-                  BUILDING THE DIGITAL WORLD.
-                </span>
+                <span className={styles.orangeAccent}>BUILDING THE DIGITAL WORLD.</span>
               </p>
 
               <p className={styles.masterSubheading}>
-                Product-minded software engineering, distributed systems architecture, and 60 FPS interactive web craft.
+                Product-minded software engineering, distributed systems architecture, and 60 FPS
+                interactive web craft.
               </p>
 
               {/* Scroll Prompter */}
@@ -285,7 +275,8 @@ export const CinematicHero: React.FC = () => {
                   </div>
                   <h3 className={styles.boxTitle}>Full Stack Architecture</h3>
                   <p className={styles.boxDesc}>
-                    Scalable cloud products engineered with Next.js 15, React 19, TypeScript, and clean modular domain architecture.
+                    Scalable cloud products engineered with Next.js 15, React 19, TypeScript, and
+                    clean modular domain architecture.
                   </p>
                   <div className={styles.chipRow}>
                     <span className={styles.chip}>Next.js 15</span>
@@ -301,7 +292,8 @@ export const CinematicHero: React.FC = () => {
                   </div>
                   <h3 className={styles.boxTitle}>AI &amp; Data Workflows</h3>
                   <p className={styles.boxDesc}>
-                    Integrating structured AI inference, robust relational schemas, and low-latency database transactions for mission-critical software.
+                    Integrating structured AI inference, robust relational schemas, and low-latency
+                    database transactions for mission-critical software.
                   </p>
                   <div className={styles.chipRow}>
                     <span className={styles.chip}>AI Workflows</span>
@@ -317,7 +309,8 @@ export const CinematicHero: React.FC = () => {
                   </div>
                   <h3 className={styles.boxTitle}>Interactive Experiences</h3>
                   <p className={styles.boxDesc}>
-                    Frame-locked 60 FPS scroll synchronization, GPU canvas acceleration, and accessible responsive design engineered for instant feel.
+                    Frame-locked 60 FPS scroll synchronization, GPU canvas acceleration, and
+                    accessible responsive design engineered for instant feel.
                   </p>
                   <div className={styles.chipRow}>
                     <span className={styles.chip}>GSAP Engine</span>
@@ -363,36 +356,26 @@ export const CinematicHero: React.FC = () => {
               <div className={styles.identityContent}>
                 <div className={styles.nameBadgeRow}>
                   <span className={styles.nameBadge}>MIKUL JAIN</span>
-                  <span className={styles.locationBadge}>
-                    Indore, India
-                  </span>
+                  <span className={styles.locationBadge}>Indore, India</span>
                 </div>
 
                 <h2 className={styles.identityHeadline}>
                   Turning Complex Problems Into{" "}
-                  <span className={styles.orangeAccent}>
-                    Functional Products.
-                  </span>
+                  <span className={styles.orangeAccent}>Functional Products.</span>
                 </h2>
 
-                <p className={styles.identityBio}>
-                  {profile.supportingIntro}
-                </p>
+                <p className={styles.identityBio}>{profile.supportingIntro}</p>
 
                 {/* Verified Credentials */}
                 <div className={styles.credentialsRow}>
                   <div className={styles.credCol}>
                     <span className={styles.credLabel}>EDUCATION</span>
-                    <span className={styles.credValue}>
-                      B.Tech CSE &bull; AITR
-                    </span>
+                    <span className={styles.credValue}>B.Tech CSE &bull; AITR</span>
                   </div>
                   <div className={styles.credDivider} />
                   <div className={styles.credCol}>
                     <span className={styles.credLabel}>ACADEMICS</span>
-                    <span className={styles.credValue}>
-                      8.22 CGPA (3rd Year)
-                    </span>
+                    <span className={styles.credValue}>8.22 CGPA (3rd Year)</span>
                   </div>
                   <div className={styles.credDivider} />
                   <div className={styles.credCol}>
@@ -430,8 +413,7 @@ export const CinematicHero: React.FC = () => {
               <div className={styles.hubHeading}>
                 <span className={styles.categoryLabel}>CHAPTER DIRECTORY</span>
                 <h2 className={styles.hubTitle}>
-                  Explore the{" "}
-                  <span className={styles.orangeAccent}>Portfolio</span>
+                  Explore the <span className={styles.orangeAccent}>Portfolio</span>
                 </h2>
               </div>
 
@@ -467,9 +449,7 @@ export const CinematicHero: React.FC = () => {
                 >
                   <span className={styles.tileNum}>03</span>
                   <span className={styles.tileTitle}>FLAGSHIP PROJECTS</span>
-                  <span className={styles.tileDesc}>
-                    HealthDost, Civic Issue, Banking Systems
-                  </span>
+                  <span className={styles.tileDesc}>HealthDost, Civic Issue, Banking Systems</span>
                 </a>
 
                 <a

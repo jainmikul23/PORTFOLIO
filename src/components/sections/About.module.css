@@ -79,11 +79,7 @@
 .imageGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 65%,
-    var(--bg-card) 100%
-  );
+  background: linear-gradient(to bottom, transparent 65%, var(--bg-card) 100%);
 }
 
 .captionBox {

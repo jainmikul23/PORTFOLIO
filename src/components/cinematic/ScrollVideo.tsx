@@ -145,7 +145,7 @@ export const ScrollVideo = forwardRef<ScrollVideoHandle, ScrollVideoProps>(
           };
         });
       },
-      [drawFrame, getFramePath]
+      [drawFrame, getFramePath],
     );
 
     // Direct high-performance imperative progress handler
@@ -153,17 +153,13 @@ export const ScrollVideo = forwardRef<ScrollVideoHandle, ScrollVideoProps>(
       (p: number) => {
         const targetFrame = Math.min(
           Math.max(0, Math.floor(p * (totalFrames - 1))),
-          totalFrames - 1
+          totalFrames - 1,
         );
 
         // Rolling lookahead buffer [target - 2, target + 7]
         for (let offset = -2; offset <= 7; offset++) {
           const nearbyIdx = targetFrame + offset;
-          if (
-            nearbyIdx >= 0 &&
-            nearbyIdx < totalFrames &&
-            !imagesRef.current.has(nearbyIdx)
-          ) {
+          if (nearbyIdx >= 0 && nearbyIdx < totalFrames && !imagesRef.current.has(nearbyIdx)) {
             loadSingle(nearbyIdx);
           }
         }
@@ -176,7 +172,7 @@ export const ScrollVideo = forwardRef<ScrollVideoHandle, ScrollVideoProps>(
           });
         }
       },
-      [totalFrames, loadSingle, drawFrame]
+      [totalFrames, loadSingle, drawFrame],
     );
 
     useImperativeHandle(
@@ -184,7 +180,7 @@ export const ScrollVideo = forwardRef<ScrollVideoHandle, ScrollVideoProps>(
       () => ({
         setProgress: handleProgress,
       }),
-      [handleProgress]
+      [handleProgress],
     );
 
     // Initial setup: Load frame 0 immediately for instant FCP/LCP
@@ -230,7 +226,7 @@ export const ScrollVideo = forwardRef<ScrollVideoHandle, ScrollVideoProps>(
         <div className={styles.scanlineOverlay} aria-hidden="true" />
       </div>
     );
-  }
+  },
 );
 
 ScrollVideo.displayName = "ScrollVideo";

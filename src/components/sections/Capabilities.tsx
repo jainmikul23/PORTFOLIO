@@ -32,11 +32,7 @@ export const Capabilities: React.FC = () => {
 
         <div className={styles.cardsGrid}>
           {profile.capabilities.map((cap) => (
-            <div
-              key={cap.id}
-              data-scroll-disappear
-              className={styles.capabilityCard}
-            >
+            <div key={cap.id} data-scroll-disappear className={styles.capabilityCard}>
               <div className={styles.cardTop}>
                 <span className={styles.cardHeaderNumber}>{cap.title.split("—")[0]}</span>
                 <span className={styles.cardHeaderTitle}>{cap.title.split("—")[1]}</span>

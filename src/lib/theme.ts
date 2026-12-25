@@ -31,7 +31,7 @@ export function applyTheme(theme: Theme): void {
 
 export function switchThemeWithTransition(
   nextTheme: Theme,
-  event?: React.MouseEvent | MouseEvent
+  event?: React.MouseEvent | MouseEvent,
 ): Promise<void> {
   return new Promise((resolve) => {
     if (typeof document === "undefined") return resolve();
@@ -78,12 +78,10 @@ export function switchThemeWithTransition(
     }
 
     // Exact mathematical distance from click origin to the farthest viewport corner
-    const endRadius = Math.ceil(
-      Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      )
-    ) + 4;
+    const endRadius =
+      Math.ceil(
+        Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)),
+      ) + 4;
 
     if (doc.startViewTransition) {
       // Freezes conflicting element CSS transitions while capturing snapshot
@@ -97,16 +95,13 @@ export function switchThemeWithTransition(
         .then(() => {
           const animation = document.documentElement.animate(
             {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
+              clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`],
             },
             {
               duration: 460,
               easing: "cubic-bezier(0.16, 1, 0.3, 1)",
               pseudoElement: "::view-transition-new(root)",
-            }
+            },
           );
           return animation.finished;
         })

@@ -72,7 +72,10 @@ export const GmailIcon: React.FC<IconProps> = ({ size = 18, className }) => (
     className={className}
     aria-hidden="true"
   >
-    <path d="M2 6.5V18a2 2 0 0 0 2 2h2.5V10.8L12 15l5.5-4.2V20H20a2 2 0 0 0 2-2V6.5a2 2 0 0 0-3.2-1.6L12 10 5.2 4.9A2 2 0 0 0 2 6.5Z" fill="#EA4335" />
+    <path
+      d="M2 6.5V18a2 2 0 0 0 2 2h2.5V10.8L12 15l5.5-4.2V20H20a2 2 0 0 0 2-2V6.5a2 2 0 0 0-3.2-1.6L12 10 5.2 4.9A2 2 0 0 0 2 6.5Z"
+      fill="#EA4335"
+    />
     <path d="M2 6.5V18a2 2 0 0 0 2 2h2.5v-9.2L2 7.4V6.5Z" fill="#4285F4" />
     <path d="M22 6.5V18a2 2 0 0 1-2 2h-2.5v-9.2L22 7.4V6.5Z" fill="#34A853" />
     <path d="M17.5 10.8V5.9L20.8 4.4A1.5 1.5 0 0 1 22 6.5v.9l-4.5 3.4Z" fill="#FBBC04" />

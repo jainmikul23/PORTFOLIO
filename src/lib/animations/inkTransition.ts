@@ -11,7 +11,7 @@ export function generateInkPolygon(
   radius: number,
   tendrils = 2.5,
   time = 0,
-  points = 72
+  points = 72,
 ): string {
   if (radius <= 0.001) {
     const centerPoint = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
@@ -27,7 +27,7 @@ export function generateInkPolygon(
     // Harmonic multi-frequency noise to simulate viscous fluid fingering
     const n1 = Math.sin(angle * 3.0 + time * 1.5) * 0.18;
     const n2 = Math.cos(angle * 5.0 - time * 1.8 + 0.8) * 0.14;
-    const n3 = Math.sin(angle * 8.0 + time * 2.2 + 2.1) * 0.10;
+    const n3 = Math.sin(angle * 8.0 + time * 2.2 + 2.1) * 0.1;
     const n4 = Math.cos(angle * 13.0 - time * 2.6 + 3.4) * 0.07;
     const n5 = Math.sin(angle * 21.0 + 1.2) * 0.04;
 
@@ -222,14 +222,7 @@ class InkTransitionEngine {
     this.program = program;
 
     // Fullscreen Quad Geometry
-    const quadVertices = new Float32Array([
-      -1, -1,
-       1, -1,
-      -1,  1,
-      -1,  1,
-       1, -1,
-       1,  1,
-    ]);
+    const quadVertices = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
 
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
@@ -260,7 +253,11 @@ class InkTransitionEngine {
     return true;
   }
 
-  private compileShader(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
+  private compileShader(
+    gl: WebGL2RenderingContext,
+    type: number,
+    source: string,
+  ): WebGLShader | null {
     const shader = gl.createShader(type);
     if (!shader) return null;
     gl.shaderSource(shader, source);
@@ -272,7 +269,12 @@ class InkTransitionEngine {
     return shader;
   }
 
-  public play(originX: number, originY: number, nextTheme: "dark" | "light", duration = 850): Promise<void> {
+  public play(
+    originX: number,
+    originY: number,
+    nextTheme: "dark" | "light",
+    duration = 850,
+  ): Promise<void> {
     return new Promise((resolve) => {
       if (prefersReducedMotion() || !this.init() || !this.canvas || !this.gl || !this.program) {
         return resolve();
@@ -309,10 +311,10 @@ class InkTransitionEngine {
 
       gl.uniform2f(this.uniforms.u_resolution ?? null, canvas.width, canvas.height);
       gl.uniform2f(this.uniforms.u_origin ?? null, originX * dpr, originY * dpr);
-      gl.uniform1f(this.uniforms.u_tendrils ?? null, 2.50);
-      gl.uniform1f(this.uniforms.u_noiseScale ?? null, 2.50);
+      gl.uniform1f(this.uniforms.u_tendrils ?? null, 2.5);
+      gl.uniform1f(this.uniforms.u_noiseScale ?? null, 2.5);
       gl.uniform1f(this.uniforms.u_edgeSoftness ?? null, 1.4 * dpr);
-      gl.uniform1f(this.uniforms.u_driftSpeed ?? null, 1.00);
+      gl.uniform1f(this.uniforms.u_driftSpeed ?? null, 1.0);
       gl.uniform3fv(this.uniforms.u_inkColor ?? null, inkColor);
       gl.uniform3fv(this.uniforms.u_edgeColor ?? null, edgeColor);
 

@@ -50,11 +50,7 @@ export const Beyond: React.FC = () => {
         {/* Interests Editorial Grid */}
         <div className={styles.interestsGrid}>
           {profile.interests.map((interest, idx) => (
-            <div
-              key={idx}
-              data-scroll-disappear
-              className={styles.interestCard}
-            >
+            <div key={idx} data-scroll-disappear className={styles.interestCard}>
               <div className={styles.cardHeader}>
                 <div className={styles.iconBox}>{getInterestIcon(interest.name)}</div>
                 <span className={styles.interestCategory}>{interest.category}</span>

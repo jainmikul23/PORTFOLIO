@@ -25,7 +25,8 @@ export const About: React.FC = () => {
             <span className={styles.accentText}>product curiosity.</span>
           </h2>
           <p className={styles.sectionSubtitle}>
-            Bridging the gap between software engineering, user-centric product architecture, and relentless exploration of modern technologies.
+            Bridging the gap between software engineering, user-centric product architecture, and
+            relentless exploration of modern technologies.
           </p>
         </div>
 
@@ -47,7 +48,8 @@ export const About: React.FC = () => {
               <div className={styles.captionBox}>
                 <span className={styles.captionTag}>HackDay &bull; 2nd Position</span>
                 <p className={styles.captionText}>
-                  On stage at Acropolis Institute &bull; Awarded 2nd Position at HackDay, hosted by the AITR ACM Student Chapter and ACM-W (Powered by Google).
+                  On stage at Acropolis Institute &bull; Awarded 2nd Position at HackDay, hosted by
+                  the AITR ACM Student Chapter and ACM-W (Powered by Google).
                 </p>
               </div>
             </div>
@@ -75,10 +77,17 @@ export const About: React.FC = () => {
           <div className={styles.narrativeCol}>
             <div data-scroll-disappear className={styles.proseBlock}>
               <p className={styles.leadParagraph}>
-                I see code not as an end in itself, but as the raw material to <em>solve real human problems</em>. As a third-year Computer Science student, my journey is driven by answering two fundamental questions: <strong>What value does this create?</strong> and <strong>How do we build it to be resilient and fast?</strong>
+                I see code not as an end in itself, but as the raw material to{" "}
+                <em>solve real human problems</em>. As a third-year Computer Science student, my
+                journey is driven by answering two fundamental questions:{" "}
+                <strong>What value does this create?</strong> and{" "}
+                <strong>How do we build it to be resilient and fast?</strong>
               </p>
               <p className={styles.bodyParagraph}>
-                Whether designing transactional relational schemas in MySQL, crafting responsive frontends in React and Next.js, or experimenting with Gemini 2.5 Flash for rural healthcare triage, I approach every project with the analytical discipline of an engineer and the empathy of a product builder.
+                Whether designing transactional relational schemas in MySQL, crafting responsive
+                frontends in React and Next.js, or experimenting with Gemini 2.5 Flash for rural
+                healthcare triage, I approach every project with the analytical discipline of an
+                engineer and the empathy of a product builder.
               </p>
             </div>
 
@@ -90,7 +99,8 @@ export const About: React.FC = () => {
                   <h3 className={styles.pillarTitle}>Product Thinking</h3>
                 </div>
                 <p className={styles.pillarDesc}>
-                  Understanding user pain points, mapping user journeys, and prioritizing core capabilities over feature bloat.
+                  Understanding user pain points, mapping user journeys, and prioritizing core
+                  capabilities over feature bloat.
                 </p>
               </div>
 
@@ -100,7 +110,8 @@ export const About: React.FC = () => {
                   <h3 className={styles.pillarTitle}>Full Stack Craft</h3>
                 </div>
                 <p className={styles.pillarDesc}>
-                  Strong foundations in MERN architecture, REST APIs, schema design, and deterministic state management.
+                  Strong foundations in MERN architecture, REST APIs, schema design, and
+                  deterministic state management.
                 </p>
               </div>
 
@@ -110,7 +121,8 @@ export const About: React.FC = () => {
                   <h3 className={styles.pillarTitle}>Curiosity &amp; Innovation</h3>
                 </div>
                 <p className={styles.pillarDesc}>
-                  Active experimentation with multimodal AI, WebRTC peer streams, and interactive WebGL 3D graphics.
+                  Active experimentation with multimodal AI, WebRTC peer streams, and interactive
+                  WebGL 3D graphics.
                 </p>
               </div>
             </div>
