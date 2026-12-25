@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
+import { ScrollTitle } from "@/components/ui/ScrollTitle";
 import { haptic } from "@/lib/haptics";
 import styles from "./Contact.module.css";
 
@@ -37,7 +37,6 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 export function Contact() {
-  const sectionRef = useRef<HTMLElement>(null);
   const confirmation = useRef<HTMLHeadingElement>(null);
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "draft" | "error">("idle");
@@ -88,33 +87,11 @@ export function Contact() {
     confirmation.current?.focus({ preventScroll: true });
   }, [status]);
 
-  useEffect(() => {
-    initGSAP();
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const context = gsap.context(() => {
-        revealOnScroll([`.${styles.intro}`, `.${styles.panel}`], {
-          trigger: sectionRef.current,
-          y: 18,
-          duration: 0.72,
-          stagger: 0.09,
-        });
-      }, sectionRef);
-      return () => context.revert();
-    });
-    return () => media.revert();
-  }, []);
-
   return (
-    <section
-      id="contact"
-      ref={sectionRef}
-      className={styles.section}
-      aria-label="Contact Mikul Jain"
-    >
-      <div className={styles.intro}>
+    <section id="contact" className={styles.section} aria-label="Contact Mikul Jain">
+      <div className={styles.intro} data-scroll-copy>
         <p className={styles.label}>04 &nbsp;/&nbsp; Contact</p>
-        <h2>Let’s talk.</h2>
+        <ScrollTitle>Let’s talk.</ScrollTitle>
         <p className={styles.description}>
           I’m open to internships, full-stack roles and collaborations. Tell me what you’re
           building.
@@ -143,7 +120,7 @@ export function Contact() {
         </div>
       </div>
 
-      <div className={styles.panel}>
+      <div className={styles.panel} data-scroll-panel>
         {status === "sent" || status === "draft" ? (
           <div className={styles.confirmation}>
             <h3 ref={confirmation} tabIndex={-1}>

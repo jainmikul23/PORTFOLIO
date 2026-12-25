@@ -15,14 +15,11 @@ export function initSmoothScroll(): Lenis | null {
   initGSAP();
 
   const lenis = new Lenis({
-    duration: 0.88,
-    easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    orientation: "vertical",
-    gestureOrientation: "vertical",
+    // Frame-rate independent damping for wheel/trackpad input. Touch keeps OS inertia.
+    lerp: 0.092,
     smoothWheel: true,
-    wheelMultiplier: 1.0,
-    touchMultiplier: 1,
-    infinite: false,
+    syncTouch: false,
+    stopInertiaOnNavigate: true,
   });
 
   lenisInstance = lenis;
@@ -35,9 +32,8 @@ export function initSmoothScroll(): Lenis | null {
   };
 
   tickerHandler = tickerCallback;
-  gsap.ticker.add(tickerCallback);
-  // Crucial: Set lagSmoothing to 0 to prevent GSAP and Lenis from fighting over frame timing
-  gsap.ticker.lagSmoothing(0);
+  // Advance the scroll position before GSAP renders the corresponding frame.
+  gsap.ticker.add(tickerCallback, false, true);
 
   // Delegated smooth scroll for any internal anchor link
   clickHandler = (e: MouseEvent) => {
@@ -50,8 +46,10 @@ export function initSmoothScroll(): Lenis | null {
       const element = document.getElementById(href.slice(1));
       if (element) {
         e.preventDefault();
+        const screens = Math.abs(element.getBoundingClientRect().top) / window.innerHeight;
         lenis.scrollTo(element, {
-          duration: 0.86,
+          duration: Math.min(1.65, 0.62 + 0.27 * Math.sqrt(screens)),
+          easing: (t) => t * t * (3 - 2 * t),
           onComplete: () => {
             if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
             element.focus({ preventScroll: true });

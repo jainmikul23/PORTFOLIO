@@ -1,0 +1,10 @@
+/* Reveal the words through the baseline, leaving room for descenders. */
+.title {
+  overflow: clip;
+  overflow-clip-margin: 0.16em;
+}
+
+.title span {
+  display: inline-block;
+  transform-origin: bottom left;
+}

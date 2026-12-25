@@ -206,8 +206,8 @@ function OrbitCoreModel({ reduced, paused, onReady, onError }: OrbitCoreModelPro
 
   useEffect(() => {
     const updateScroll = () => {
-      const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      scrollTargetRef.current = Math.min(Math.max(window.scrollY / scrollable, 0), 1);
+      // The orbit leaves the screen after one viewport of travel.
+      scrollTargetRef.current = THREE.MathUtils.clamp(window.scrollY / window.innerHeight, 0, 1);
     };
 
     const handleVisibility = () => {

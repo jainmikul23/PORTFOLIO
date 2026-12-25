@@ -247,7 +247,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(15px);
+    transform: translateY(32px);
   }
 }
 
@@ -278,7 +278,24 @@
   .live:active {
     transform: scale(0.97);
   }
+  @keyframes turn {
+    from {
+      transform: translateY(-5%) rotate(-14deg) scale(0.9);
+    }
+    to {
+      transform: translateY(5%) rotate(14deg) scale(1);
+    }
+  }
+
   @supports (animation-timeline: view()) {
+    .print,
+    .preview {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+    .preview {
+      animation-range: entry 0% entry 100%;
+    }
     .notes li {
       animation: rise linear both;
       animation-timeline: view();

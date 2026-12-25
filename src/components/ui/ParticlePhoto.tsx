@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef } from "react";
+import { initGSAP, ScrollTrigger } from "@/lib/animations/gsap";
 import styles from "./ParticlePhoto.module.css";
 
 // This silhouette follows Mikul's 800 × 800 portrait in public/mikul-jain.jpg.
@@ -36,6 +37,7 @@ uniform vec2 anchor;
 uniform vec3 brush;
 uniform vec2 trail;
 uniform float formation;
+uniform float departure;
 uniform bool portrait;
 out vec3 ink;
 
@@ -75,6 +77,19 @@ void main() {
     pos += vec2((.065 + .45*seed.x)*(1.-2.*left), (noise.z-.5)*.48) * fleck;
     alpha *= (1. - .42*split) * (1.- .7 * shirt * smoothstep(.64,.70,uv.x)) * (1. - smoothstep(.95,1.,uv.y)) * (1.-left);
     density += .30 * fleck;
+    // A diagonal wave carries the existing flecks away first. Derive the
+    // entire path from scroll position so reversing restores each point.
+    if (departure > 0.) {
+      float curl = sin(10.*pos.y + 3.*pos.x);
+      float delay = max(0., .59 - .84*pos.x + .12*pos.y + .04*curl
+        + .16*(noise.z-.5) - .15*fleck);
+      float flight = smoothstep(delay, delay + .49, departure);
+      vec2 wind = vec2(.28 + .09*curl, .14 - .085*curl) + (seed.xy-.5)*vec2(.68,.48);
+      pos += wind*flight;
+      pos.y += .15*departure;
+      alpha *= 1. - flight*(.38 + .62*noise.x);
+      fleck = max(fleck, flight);
+    }
   }
   vec2 aspect = pixelSize / min(pixelSize.x, pixelSize.y);
   vec2 path = (trail - brush.xy) * aspect;
@@ -203,6 +218,8 @@ export function ParticlePhoto({
       const brush = at("brush");
       const trail = at("trail");
       const formation = at("formation");
+      const departure = at("departure");
+      let exit: ScrollTrigger | undefined;
       let frame = 0;
       let count = 0;
       let mx = 0,
@@ -234,6 +251,10 @@ export function ParticlePhoto({
         gl.uniform3f(brush, mx, my, strength);
         gl.uniform2f(trail, tx, ty);
         gl.uniform1f(formation, intro ** 3);
+        if (cutout) {
+          const progress = exit?.progress ?? 0;
+          gl.uniform1f(departure, progress * (0.55 + 0.45 * progress));
+        }
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.POINTS, 0, count);
         if (!root.hasAttribute("data-painted")) root.dataset.painted = "";
@@ -243,6 +264,21 @@ export function ParticlePhoto({
         if (!frame && visible) frame = requestAnimationFrame(paint);
       };
       wake = request;
+      const syncMotion = () => {
+        exit?.kill();
+        exit = undefined;
+        if (cutout && !reduced.matches) {
+          initGSAP();
+          // Let narrow layouts scroll the portrait into view before it breaks up.
+          exit = ScrollTrigger.create({
+            trigger: root,
+            start: "clamp(top 40%)",
+            end: "bottom 7%",
+            onUpdate: request,
+          });
+        }
+        request();
+      };
       const resize = () => {
         const w = root.clientWidth,
           h = root.clientHeight;
@@ -283,12 +319,14 @@ export function ParticlePhoto({
       };
       const observer = new ResizeObserver(resize);
       observer.observe(root);
-      reduced.addEventListener("change", request);
+      syncMotion();
+      reduced.addEventListener("change", syncMotion);
       root.addEventListener("pointermove", point, { passive: true });
       root.addEventListener("pointerdown", point, { passive: true });
       dispose = () => {
         observer.disconnect();
-        reduced.removeEventListener("change", request);
+        exit?.kill();
+        reduced.removeEventListener("change", syncMotion);
         root.removeEventListener("pointermove", point);
         root.removeEventListener("pointerdown", point);
         cancelAnimationFrame(frame);

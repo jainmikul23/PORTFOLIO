@@ -163,6 +163,7 @@
   transform: translateX(3px);
 }
 .hero {
+  scroll-margin-top: var(--header);
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   grid-template-rows: 1fr var(--rail);
@@ -171,6 +172,7 @@
   padding: 0 var(--gutter);
 }
 .heroCopy {
+  transform-origin: left center;
   position: relative;
   z-index: 1;
   padding: clamp(52px, 5vw, 100px) 0;

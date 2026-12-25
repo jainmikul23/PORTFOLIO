@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
+import { gsap, initGSAP, entryRange } from "@/lib/animations/gsap";
 import { profile } from "@/content/profile";
 import { KineticPrint } from "@/components/ui/KineticPrint";
 import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
 import { Contact } from "./Contact";
+import { ScrollTitle } from "@/components/ui/ScrollTitle";
 import { Journey } from "./Journey";
 import styles from "./Portfolio.module.css";
 
@@ -228,9 +229,9 @@ function Hero() {
 function Work() {
   return (
     <section id="projects" className={styles.work}>
-      <div className={styles.sectionHeading} data-reveal>
+      <div className={styles.sectionHeading}>
         <p className={styles.eyebrow}>01 &nbsp;/&nbsp; Portfolio</p>
-        <h2>Selected work</h2>
+        <ScrollTitle>Selected work</ScrollTitle>
       </div>
       <div className={styles.projectGrid}>
         {profile.projects.map((project, index) => {
@@ -240,7 +241,7 @@ function Work() {
             summary: project.tagline,
           };
           return (
-            <article className={styles.project} data-reveal key={project.slug}>
+            <article className={styles.project} key={project.slug}>
               <Link
                 href={`/projects/${project.slug}`}
                 aria-label={`Explore ${meta.name}`}
@@ -275,12 +276,12 @@ function Work() {
 function About() {
   return (
     <section id="about" className={styles.about}>
-      <div className={styles.photo} data-reveal>
+      <div className={styles.photo} data-scroll-photo="portrait">
         <ParticlePhoto src="/mikul-jain.jpg" alt="Mikul Jain outdoors by the water" />
       </div>
-      <div className={styles.aboutCopy} data-reveal>
+      <div className={styles.aboutCopy} data-scroll-copy>
         <p className={styles.eyebrow}>02 &nbsp;/&nbsp; About me</p>
-        <h2>Behind the code</h2>
+        <ScrollTitle>Behind the code</ScrollTitle>
         <p>
           I’m studying computer science and engineering at Acropolis Institute of Technology and
           Research in Indore. My current CGPA is {profile.education.cgpa}.
@@ -310,32 +311,93 @@ function About() {
   );
 }
 
+function animateSections() {
+  const elements = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
+
+  // The intro settles back slightly while the portrait breaks up beside it.
+  gsap.to(`.${styles.heroCopy}`, {
+    yPercent: 10,
+    scale: 0.93,
+    ease: "none",
+    scrollTrigger: { trigger: "#hero", start: 0, end: "bottom 20%", scrub: 0.18 },
+  });
+
+  for (const title of elements("[data-scroll-title]")) {
+    gsap.from(title.children, {
+      yPercent: 115,
+      rotation: 4,
+      stagger: 0.12,
+      ease: "power2.out",
+      scrollTrigger: entryRange(title, 69),
+    });
+  }
+
+  elements(`.${styles.visual}`).forEach((frame, index) => {
+    const print = frame.querySelector(`.${styles.print}`);
+    const angle = index % 2 ? -16 : 16;
+    gsap.from(frame, {
+      scale: 0.86,
+      opacity: 0.38,
+      ease: "power1.out",
+      scrollTrigger: entryRange(frame, 59),
+    });
+    gsap.fromTo(
+      print,
+      { yPercent: 8, rotation: -angle },
+      {
+        yPercent: -8,
+        rotation: angle,
+        ease: "none",
+        scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: 0.32 },
+      },
+    );
+  });
+
+  // Separate triggers let stacked mobile layouts enter one item at a time.
+  for (const block of elements(`.${styles.projectInfo}, [data-scroll-copy], [data-scroll-row]`)) {
+    const lines = block.querySelectorAll(":scope > :not(h2, [data-scroll-photo])");
+    gsap.from(lines, {
+      y: 38,
+      opacity: 0.12,
+      stagger: 0.09,
+      ease: "power2.out",
+      scrollTrigger: entryRange(block, 67),
+    });
+  }
+  for (const photo of elements("[data-scroll-photo]")) {
+    gsap.fromTo(
+      photo,
+      { clipPath: "inset(14% 12%)" },
+      {
+        clipPath: "inset(0% 0%)",
+        ease: "power1.out",
+        scrollTrigger: entryRange(photo, 56),
+      },
+    );
+    // Keep the margins of certificates fully visible.
+    if (photo.dataset.scrollPhoto !== "portrait") continue;
+    gsap.fromTo(
+      photo.children,
+      { scale: 1.15, yPercent: -6 },
+      {
+        scale: 1.15,
+        yPercent: 6,
+        ease: "none",
+        scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: 0.25 },
+      },
+    );
+  }
+  for (const panel of elements("[data-scroll-panel]")) {
+    gsap.from(panel, { y: 42, opacity: 0.3, ease: "power2.out", scrollTrigger: entryRange(panel) });
+  }
+}
+
 export function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     initGSAP();
     const media = gsap.matchMedia(root);
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.utils
-        .toArray<HTMLElement>("[data-reveal]")
-        .forEach((el) => revealOnScroll(el, { y: 25, duration: 0.72, start: "top 96%" }));
-      gsap.utils.toArray<HTMLElement>(`.${styles.print}`).forEach((print) => {
-        gsap.fromTo(
-          print,
-          { yPercent: 5 },
-          {
-            yPercent: -5,
-            ease: "none",
-            scrollTrigger: {
-              trigger: print.parentElement,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.38,
-            },
-          },
-        );
-      });
-    });
+    media.add("(prefers-reduced-motion: no-preference)", animateSections);
     media.add(
       "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
       () => {
@@ -349,11 +411,15 @@ export function Portfolio() {
               const box = surface.getBoundingClientRect();
               surface.style.setProperty("--x", `${event.clientX - box.left}px`);
               surface.style.setProperty("--y", `${event.clientY - box.top}px`);
-              if (!surface.hasAttribute("data-tracking")) surface.dataset.tracking = "";
+              if (!surface.hasAttribute("data-tracking")) {
+                surface.dataset.tracking = "";
+                window.addEventListener("scroll", leave, { once: true, passive: true });
+              }
             });
           };
           const leave = () => {
             cancelAnimationFrame(frame);
+            window.removeEventListener("scroll", leave);
             delete surface.dataset.tracking;
           };
           surface.addEventListener("pointermove", track);

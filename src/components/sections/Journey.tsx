@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
 import { profile } from "@/content/profile";
-import { gsap, initGSAP, revealOnScroll } from "@/lib/animations/gsap";
+import { ScrollTitle } from "@/components/ui/ScrollTitle";
 import styles from "./Journey.module.css";
 
 // Preserve each original certificate's margins, especially the wide selection list.
@@ -15,41 +15,16 @@ const aspectRatios: Record<string, string> = {
 };
 
 export function Journey() {
-  const sectionRef = useRef<HTMLElement>(null);
   const viewer = useRef<HTMLDialogElement>(null);
   const [original, setOriginal] = useState<{ src: string; alt: string } | null>(null);
 
-  useEffect(() => {
-    initGSAP();
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const context = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>(`.${styles.milestone}`).forEach((item) => {
-          revealOnScroll(Array.from(item.children), {
-            trigger: item,
-            y: 16,
-            stagger: 0.055,
-            duration: 0.66,
-          });
-        });
-      }, sectionRef);
-      return () => context.revert();
-    });
-    return () => media.revert();
-  }, []);
-
   return (
-    <section
-      id="journey"
-      ref={sectionRef}
-      className={styles.section}
-      aria-labelledby="journey-title"
-    >
+    <section id="journey" className={styles.section} aria-labelledby="journey-title">
       <p className={styles.label}>03 &nbsp;/&nbsp; Awards</p>
-      <h2 id="journey-title">Awards &amp; milestones</h2>
+      <ScrollTitle id="journey-title">Awards &amp; milestones</ScrollTitle>
       {profile.journey.map(
         ({ title, period, category, organization, description, link, image, badge }) => (
-          <article className={styles.milestone} key={title}>
+          <article data-scroll-row className={styles.milestone} key={title}>
             <div className={styles.date}>
               {period}
               <span>{category}</span>
@@ -83,7 +58,11 @@ export function Journey() {
               )}
             </div>
             {image && (
-              <div className={styles.image} style={{ aspectRatio: aspectRatios[image] ?? "4 / 3" }}>
+              <div
+                data-scroll-photo
+                className={styles.image}
+                style={{ aspectRatio: aspectRatios[image] ?? "4 / 3" }}
+              >
                 <ParticlePhoto src={image} alt={badge || title} />
               </div>
             )}
