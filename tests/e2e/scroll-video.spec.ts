@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import portraits from "../../public/particles/manifest.json" with { type: "json" };
 
 test("switches between the particle portrait and glass orbit, then opens a case study", async ({
   page,
@@ -42,7 +43,15 @@ test("keeps content and navigation available with reduced motion", async ({ page
 
 test("each UI preview opens the correct demo or case study", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  const captures: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "image" && /\/(projects|previews)\//.test(request.url())) {
+      captures.push(request.url());
+    }
+  });
   await page.goto("/");
+  await expect(page.locator("#art [data-painted]")).toBeVisible();
+  expect(captures).toEqual([]);
   const projects = [
     ["relay-workspace", "https://relay-workspace.parthnagar.dev/"],
     ["healthdost", "/projects/healthdost"],
@@ -52,11 +61,17 @@ test("each UI preview opens the correct demo or case study", async ({ page }) =>
   ] as const;
   await expect(page.locator("#projects canvas")).toHaveCount(0);
   for (const [slug, destination] of projects) {
+    await page
+      .locator(`#projects article:has(h3 a[href="/projects/${slug}"])`)
+      .scrollIntoViewIfNeeded();
     const screenshot = page.locator(`#projects img[src="/projects/${slug}.png"]`);
     await screenshot.scrollIntoViewIfNeeded();
     await expect
       .poll(() => screenshot.evaluate((el: HTMLImageElement) => el.naturalWidth))
       .toBeGreaterThanOrEqual(1600);
+    expect(await screenshot.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain(
+      `/previews/${slug}.webp`,
+    );
     const link = page.locator(`#projects a:has(img[src="/projects/${slug}.png"])`);
     await expect(link).toHaveAttribute("href", destination);
     if (destination.startsWith("https")) await expect(link).toHaveAttribute("target", "_blank");
@@ -135,8 +150,9 @@ for (const webgl of [true, false]) {
     expect((await canvas.screenshot()).equals(rest)).toBe(true);
     await page.locator("#about").scrollIntoViewIfNeeded();
     await expect(page.locator("#about [data-painted] canvas")).toBeVisible();
-    expect(requests).toContain("/particles/hero.bin");
-    expect(requests).toContain("/particles/about.bin");
+    expect(requests).toContain(portraits.hero);
+    expect(requests).toContain(portraits.about);
+    expect(requests.filter((path) => path.endsWith(".bin"))).toEqual([]);
     expect(
       requests.filter((path) =>
         /\/(mikul-jain|particles-portrait|particles-pool)\.jpg$/.test(path),

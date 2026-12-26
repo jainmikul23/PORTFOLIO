@@ -1,5 +1,14 @@
 // Run with node scripts/build-portrait.mjs when the reference portrait changes.
 // Only independent point coordinates and diameters go to the portrait renderer.
+import { createHash } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import {
+  portraitGrid,
+  outside,
+  clipped,
+  regular,
+  displaced,
+} from "../src/components/ui/portraitGrid.mjs";
 import { createRequire } from "node:module";
 import { readFile, writeFile } from "node:fs/promises";
 const require = createRequire(import.meta.url);
@@ -41,70 +50,88 @@ const smooth = (a, b, value) => {
   return t * t * (3 - 2 * t);
 };
 
-function particles(cutout, resolution, weight, angle) {
-  let seed = resolution;
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const data = [];
-  const pitch = 1 / resolution;
-  // Rotate and jitter the staggered rows to avoid bands at screen pixel boundaries.
-  const cos = Math.cos(angle),
-    sin = Math.sin(angle);
-  for (let row = 0; row * pitch * 0.866 < 1.42; row++) {
-    for (let col = 0; col * pitch < 1.42; col++) {
-      const a = (col + (row % 2) * 0.5 + random() * 0.54) * pitch - 0.71;
-      const b = (row + random() * 0.54) * pitch * 0.866 - 0.71;
-      let x = 0.5 + cos * a - sin * b;
-      let y = 0.5 + sin * a + cos * b;
-      if (x < 0 || x >= 1 || y < 0 || y >= 1) continue;
-      const u = cutout ? 0.49 + (x - 0.49) / 1.55 : x;
-      const v = cutout ? 1 + (y - 1) / 1.55 : y;
-      const i = Math.floor(v * 800) * 800 + Math.floor(u * 800);
-      if (cutout && mask[i] < 128) continue;
-      const light = smooth(0.06, 0.98, tones[i] / 255);
-      let size = 0.2 + 0.99 * (1 - light) ** 0.75;
-      if (cutout) {
-        const shirt = smooth(0.665, 0.785, v);
-        const glasses = smooth(0.52, 0.56, v) * (1 - smooth(0.635, 0.69, v));
-        const edge = smooth(
-          0.555 + 0.039 * glasses - 0.028 * shirt,
-          0.608 + 0.022 * glasses + 0.08 * shirt,
-          u,
-        );
-        const hem = smooth(0.87, 1, v);
-        const left = 1 - smooth(0.17, 0.25, u);
-        const split = Math.max(edge, hem, left);
-        const flight = split * random() ** 2.35;
-        x += (0.065 + 0.45 * random()) * (1 - 2 * left) * flight;
-        y += (random() - 0.5) * 0.48 * flight;
-        size =
-          (size + 0.09 * shirt + flight * (0.55 - 0.32 * shirt)) *
-          (1 - smooth(0.92, 1, y)) *
-          smooth(0, 0.06, x) *
-          (1 - smooth(0.92, 1, x));
-      }
-      if (x < 0 || x >= 1 || y < 0 || y >= 1 || size < 0.18) continue;
-      // Two 12-bit coordinates and an 8-bit diameter per particle.
-      const px = Math.round(x * 4095),
-        py = Math.round(y * 4095);
-      data.push(
-        px >> 4,
-        ((px & 15) << 4) | (py >> 8),
-        py & 255,
-        Math.min(255, Math.round(size * pitch * weight * 32768)),
-      );
-      if (cutout) {
-        const start = origins[Math.floor(random() * origins.length)];
-        data.push(start & 255, start >> 8);
-      }
+function particles(cutout) {
+  const data = [],
+    cells = [],
+    sizes = [],
+    shifted = [];
+  let previousSize = 0;
+  portraitGrid(cutout, (gridX, gridY, random, scale) => {
+    let x = gridX,
+      y = gridY;
+    const u = cutout ? 0.49 + (x - 0.49) / 1.55 : x;
+    const v = cutout ? 1 + (y - 1) / 1.55 : y;
+    const i = Math.floor(v * 800) * 800 + Math.floor(u * 800);
+    if (cutout && mask[i] < 128) {
+      cells.push(outside);
+      return;
     }
-  }
-  return Buffer.from(data);
+    const light = smooth(0.06, 0.98, tones[i] / 255);
+    let size = 0.2 + 0.99 * (1 - light) ** 0.75;
+    if (cutout) {
+      const shirt = smooth(0.665, 0.785, v);
+      const glasses = smooth(0.52, 0.56, v) * (1 - smooth(0.635, 0.69, v));
+      const edge = smooth(
+        0.555 + 0.039 * glasses - 0.028 * shirt,
+        0.608 + 0.022 * glasses + 0.08 * shirt,
+        u,
+      );
+      const hem = smooth(0.87, 1, v);
+      const left = 1 - smooth(0.17, 0.25, u);
+      const split = Math.max(edge, hem, left);
+      const flight = split * random() ** 2.35;
+      x += (0.065 + 0.45 * random()) * (1 - 2 * left) * flight;
+      y += (random() - 0.5) * 0.48 * flight;
+      size =
+        (size + 0.09 * shirt + flight * (0.55 - 0.32 * shirt)) *
+        (1 - smooth(0.92, 1, y)) *
+        smooth(0, 0.06, x) *
+        (1 - smooth(0.92, 1, x));
+    }
+
+    if (x < 0 || x >= 1 || y < 0 || y >= 1 || size < 0.18) {
+      cells.push(clipped);
+      return;
+    }
+    const px = Math.round(x * 4095),
+      py = Math.round(y * 4095);
+    const diameter = Math.min(255, Math.round(size * scale * 32768));
+    const coords = [px >> 4, ((px & 15) << 4) | (py >> 8), py & 255];
+    data.push(...coords, diameter);
+    if (cutout) {
+      const start = origins[Math.floor(random() * origins.length)];
+      data.push(start & 255, start >> 8);
+    }
+    // Only irregular positions require literal coordinates. Keep sizes as
+    // consecutive differences, so the small changes compress efficiently.
+    if (px === Math.round(gridX * 4095) && py === Math.round(gridY * 4095)) {
+      cells.push(regular);
+    } else {
+      cells.push(displaced);
+      shifted.push(...coords);
+    }
+    sizes.push(diameter - previousSize);
+    previousSize = diameter;
+  });
+  const header = Buffer.alloc(8);
+  header.writeUInt32LE(sizes.length, 0);
+  header.writeUInt32LE(cells.length, 4);
+  const glyph = cutout ? mark.map((alpha) => Number(alpha > 127)) : Buffer.alloc(0);
+  const packed = gzipSync(
+    Buffer.concat([header, glyph, Buffer.from(cells), Buffer.from(sizes), Buffer.from(shifted)]),
+    { level: 9 },
+  );
+  return { data: Buffer.from(data), packed };
 }
 
-// Offset fine grains between larger ones to preserve both texture and contours.
-const hero = Buffer.concat([particles(true, 340, 0.91, 0.32), particles(true, 396, 0.59, -0.21)]);
-const about = particles(false, 404, 1, 0.32);
-for (const [name, points] of Object.entries({ hero, about })) {
-  await writeFile(`public/particles/${name}.bin`, points);
-  console.info(name, points.length / (name === "hero" ? 6 : 4), "particles");
+const manifest = {};
+for (const name of ["hero", "about"]) {
+  const { data, packed } = particles(name === "hero");
+  const hash = createHash("sha256").update(packed).digest("hex").slice(0, 12);
+  const filename = name + "." + hash + ".pack";
+  await writeFile("public/particles/" + name + ".bin", data);
+  await writeFile("public/particles/" + filename, packed);
+  manifest[name] = "/particles/" + filename;
+  console.info(name, data.length, packed.length);
 }
+await writeFile("public/particles/manifest.json", JSON.stringify(manifest, null, 2) + "\n");

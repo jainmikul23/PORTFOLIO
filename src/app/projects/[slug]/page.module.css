@@ -258,6 +258,11 @@
   }
 }
 
+@keyframes settle {
+  from {
+    transform: translateY(6px);
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
@@ -269,7 +274,7 @@
   .hero > div,
   .screenshot,
   .meta {
-    animation: rise 0.75s var(--ease) backwards;
+    animation: settle 0.48s var(--ease) backwards;
   }
   .meta {
     animation-delay: 100ms;

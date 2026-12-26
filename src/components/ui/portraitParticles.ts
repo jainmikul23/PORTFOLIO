@@ -237,6 +237,8 @@ export function createRenderer(
   let canvas = document.createElement("canvas");
   const gpu = software ? undefined : webGLRenderer(canvas, data, hero);
   if (!gpu) canvas = document.createElement("canvas");
-  root.replaceChildren(canvas);
+  // Preserve the server-rendered initials until the first particle frame.
+  root.querySelector("canvas")?.remove();
+  root.prepend(canvas);
   return { canvas, maxSide: gpu ? 3840 : 1200, ...(gpu ?? canvasRenderer(canvas, data, hero)) };
 }

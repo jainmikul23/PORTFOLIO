@@ -2,23 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
+import monogram from "@/content/monogram.json";
 import { initGSAP, ScrollTrigger } from "@/lib/animations/gsap";
+import { loadPortrait, portraitFiles, type Portrait } from "./portraitData";
 import { createRenderer } from "./portraitParticles";
 import { createTrail, type Stroke } from "./portraitTrail";
 import styles from "./ParticlePhoto.module.css";
 
 interface ParticlePhotoProps {
-  variant: "hero" | "about";
+  variant: Portrait;
   alt: string;
 }
 
 export function ParticlePhoto({ variant, alt }: ParticlePhotoProps) {
   const container = useRef<HTMLDivElement>(null);
-  // Version the point format so a cached four-byte portrait can't be read
-  // as the six-byte hero with monogram coordinates.
-  const url = `/particles/${variant}.bin?v=2`;
   const hero = variant === "hero";
-  if (hero) preload(url, { as: "fetch", crossOrigin: "anonymous" });
+  if (hero) preload(portraitFiles.hero, { as: "fetch", crossOrigin: "anonymous" });
 
   useEffect(() => {
     const root = container.current;
@@ -50,11 +49,9 @@ export function ParticlePhoto({ variant, alt }: ParticlePhotoProps) {
         const dt =
           lastInput === -Infinity ? 1 / 120 : Math.min(1 / 20, Math.max(0, now - lastTime) / 1000);
         lastTime = now;
-        const duration = hero ? 1680 : 1100;
+        const duration = hero ? 1320 : 1100;
         const age = now - entered;
-        const arrival = reduced.matches
-          ? 1
-          : Math.min(1, Math.max(0, age - (hero ? 165 : 0)) / duration);
+        const arrival = reduced.matches ? 1 : Math.min(1, age / duration);
         let stroke: Stroke | undefined;
         if (pending && !reduced.matches) {
           const rect = root.getBoundingClientRect();
@@ -152,13 +149,9 @@ export function ParticlePhoto({ variant, alt }: ParticlePhotoProps) {
     const prepare = () => {
       if (loading) return;
       loading = true;
-      fetch(url, { signal: controller.signal })
-        .then((response) => {
-          if (!response.ok) throw new Error("Failed to load portrait particles");
-          return response.arrayBuffer();
-        })
-        .then((buffer) => {
-          if (!controller.signal.aborted) start(new Uint8Array(buffer));
+      loadPortrait(variant, controller.signal)
+        .then((points) => {
+          if (!controller.signal.aborted) start(points);
         })
         .catch((error) => {
           loading = false;
@@ -181,7 +174,8 @@ export function ParticlePhoto({ variant, alt }: ParticlePhotoProps) {
       if (wake) wake();
       else prepare();
     });
-    if (!hero) nearby.observe(root);
+    if (hero) prepare();
+    else nearby.observe(root);
     observer.observe(root);
     return () => {
       nearby.disconnect();
@@ -190,8 +184,15 @@ export function ParticlePhoto({ variant, alt }: ParticlePhotoProps) {
       cancelAnimationFrame(frame);
       cleanup?.();
     };
-  }, [hero, url]);
+  }, [hero, variant]);
   return (
-    <div ref={container} className={styles.photo} role="img" aria-label={alt} data-haptic="light" />
+    <div ref={container} className={styles.photo} role="img" aria-label={alt} data-haptic="light">
+      {/* Match the initial particle coordinates while the renderer starts. */}
+      {hero && (
+        <svg className={styles.initials} viewBox="0 0 60 34" aria-hidden="true">
+          <path d={monogram.join(" ")} fill="currentColor" />
+        </svg>
+      )}
+    </div>
   );
 }

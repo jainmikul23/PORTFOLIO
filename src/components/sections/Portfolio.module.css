@@ -397,7 +397,7 @@
 }
 @keyframes reveal {
   from {
-    transform: translate3d(0, 120%, 0) rotate(4deg);
+    transform: translate3d(0, 5px, 0);
   }
 }
 @keyframes punctuate {
@@ -431,36 +431,36 @@
   .intro,
   .heroActions,
   .heroBottom > * {
-    animation: arrive 0.85s var(--ease) backwards;
+    animation: reveal 0.48s var(--ease) backwards;
   }
   .navigation nav {
-    animation-delay: 0.07s;
+    animation-delay: 0.025s;
   }
   .navigation .navContact,
   .location {
-    animation-delay: 0.14s;
+    animation-delay: 0.05s;
   }
   .name > span,
   .role > span {
-    animation: reveal 0.94s cubic-bezier(0.18, 0.85, 0.22, 1) 0.14s backwards;
+    animation: reveal 0.6s cubic-bezier(0.18, 0.85, 0.22, 1) backwards;
   }
   .name > span:nth-child(2) {
-    animation-delay: 0.22s;
+    animation-delay: 0.04s;
   }
   .name i {
-    animation: punctuate 0.56s var(--ease) 0.55s backwards;
+    animation: punctuate 0.5s var(--ease) 0.16s backwards;
   }
   .role > span {
-    animation-delay: 0.3s;
+    animation-delay: 0.06s;
   }
   .intro {
-    animation-delay: 0.4s;
+    animation-delay: 0.08s;
   }
   .heroActions {
-    animation-delay: 0.48s;
+    animation-delay: 0.1s;
   }
   .heroBottom > * {
-    animation-delay: 0.55s;
+    animation-delay: 0.12s;
   }
   .heroBottom:focus-within > *,
   .heroActions:focus-within,
@@ -512,6 +512,7 @@
   color: #121212;
 }
 .visual {
+  aspect-ratio: 16 / 10;
   position: relative;
   background: #eaeae7;
   border: 1px solid #12121226;

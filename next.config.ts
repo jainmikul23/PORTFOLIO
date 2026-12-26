@@ -52,19 +52,28 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   experimental: {
-    optimizePackageImports: [
-      "lucide-react",
-      "three",
-      "@react-three/fiber",
-      "gsap",
-      "lenis",
-    ],
+    inlineCss: true,
+    optimizePackageImports: ["lucide-react", "three", "@react-three/fiber", "gsap", "lenis"],
   },
   async headers() {
     return [
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/particles/:file.pack",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      ...["previews", "projects", "brands"].map((directory) => ({
+        source: `/${directory}/:file.:ext(webp|png|svg)`,
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      })),
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
       {
         source: "/frames/:path*",

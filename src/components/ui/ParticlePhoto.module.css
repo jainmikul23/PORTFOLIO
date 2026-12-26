@@ -17,8 +17,24 @@
   pointer-events: none;
 }
 
+.initials {
+  position: absolute;
+  left: 26.6%;
+  top: 36.8%;
+  width: 47.1%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.photo[data-painted] .initials {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .photo[data-painted] canvas {
+  .initials {
+    transition: opacity 120ms ease-out;
+  }
+  .photo[data-painted] canvas:only-child {
     animation: develop 0.36s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
   }
   .photo[data-painted] {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { gsap, initGSAP, entryRange } from "@/lib/animations/gsap";
 import monogram from "@/content/monogram.json";
 import { profile } from "@/content/profile";
+import type { Project } from "@/content/schema";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { ProjectPreview } from "@/components/ui/ProjectPreview";
 import { ParticlePhoto } from "@/components/ui/ParticlePhoto";
@@ -230,6 +231,42 @@ function Hero() {
   );
 }
 
+function WorkPreview({ project }: { project: Project }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const target = frame.current;
+    if (!target) return;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    // Native lazy loading starts several screens ahead. Wait for the first scroll,
+    // then give each capture one viewport to load before it comes into view.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setNear(true);
+      },
+      { rootMargin: `${window.innerHeight}px 0px` },
+    );
+    const observe = () => observer.observe(target);
+    if (window.scrollY > 0 || target.getBoundingClientRect().top < window.innerHeight) observe();
+    else window.addEventListener("scroll", observe, { passive: true, once: true });
+    return () => {
+      window.removeEventListener("scroll", observe);
+      observer.disconnect();
+    };
+  }, []);
+  const capture = <ProjectPreview preview={project.preview} />;
+  return (
+    <div ref={frame} className={styles.visual} data-action={project.links.live ? "Visit" : "Read"}>
+      {near ? capture : <noscript>{capture}</noscript>}
+    </div>
+  );
+}
+
 function Work() {
   return (
     <section id="projects" className={styles.work}>
@@ -264,9 +301,7 @@ function Work() {
                     {live ? "Live site" : "Case study"} <Arrow />
                   </span>
                 </div>
-                <div className={styles.visual} data-action={live ? "Visit" : "Read"}>
-                  <ProjectPreview preview={project.preview} />
-                </div>
+                <WorkPreview project={project} />
               </Link>
               <div className={styles.projectInfo}>
                 <h3>

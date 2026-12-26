@@ -1,4 +1,4 @@
-import { ProfileSchema, type Profile } from "./schema";
+import type { Profile } from "./schema";
 
 export const rawProfile = {
   name: "Mikul Jain",
@@ -325,6 +325,6 @@ export const rawProfile = {
     github: "https://github.com/jainmikul23",
     email: "mikuljain09@gmail.com",
   },
-} as const;
+} satisfies Profile;
 
-export const profile: Profile = ProfileSchema.parse(rawProfile);
+export const profile: Profile = rawProfile;

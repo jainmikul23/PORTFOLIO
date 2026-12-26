@@ -5,8 +5,8 @@ test("project previews settle flat and reverse their entrance on the way back", 
 }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveClass(/lenis/);
-  const preview = page.locator("#projects article a:has(img)").first();
-  const frame = preview.locator("img").locator("..");
+  const preview = page.locator("#projects article").first().locator("a").first();
+  const frame = preview.locator("[data-action]");
   const scale = () =>
     frame.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a);
   const top = await preview.evaluate((el) => scrollY + el.getBoundingClientRect().top);

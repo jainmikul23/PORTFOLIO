@@ -1,5 +1,9 @@
 import React from "react";
-import { profile } from "@/content/profile";
+import { rawProfile } from "@/content/profile";
+import { ProfileSchema } from "@/content/schema";
+
+// Validate the shared content during static rendering, outside the browser bundle.
+const profile = ProfileSchema.parse(rawProfile);
 
 export const JsonLd: React.FC = () => {
   const siteUrl = "https://mikuljain.vercel.app";
