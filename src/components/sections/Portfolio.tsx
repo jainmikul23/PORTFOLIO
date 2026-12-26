@@ -156,13 +156,7 @@ function Hero() {
       </div>
       <div className={styles.art} id="art">
         {(!orbit || !ready || failed) && (
-          <ParticlePhoto
-            priority
-            cutout
-            src="/mikul-jain.jpg"
-            poster="/particles-portrait.jpg"
-            alt="Mikul Jain wearing sunglasses"
-          />
+          <ParticlePhoto variant="hero" alt="Mikul Jain wearing sunglasses" />
         )}
         {orbit && !failed && (
           <div
@@ -298,11 +292,7 @@ function About() {
   return (
     <section id="about" className={styles.about}>
       <div className={styles.photo} data-scroll-photo="portrait">
-        <ParticlePhoto
-          src="/mikul-jain.jpg"
-          poster="/particles-pool.jpg"
-          alt="Mikul Jain outdoors by the water"
-        />
+        <ParticlePhoto variant="about" alt="Mikul Jain outdoors by the water" />
       </div>
       <div className={styles.aboutCopy} data-scroll-copy>
         <p className={styles.eyebrow}>02 &nbsp;/&nbsp; About me</p>

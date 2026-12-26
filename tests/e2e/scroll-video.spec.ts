@@ -15,7 +15,7 @@ test("switches between the particle portrait and glass orbit, then opens a case 
     "true",
   );
   await expect(page.locator("#art [data-painted]")).toBeVisible();
-  await expect(page.getByAltText("Mikul Jain wearing sunglasses")).toHaveCSS("opacity", "0");
+  await expect(page.locator("#art img, #about img")).toHaveCount(0);
   await page.getByRole("button", { name: "Orbit", exact: true }).click();
   const pauseBtn = page.getByRole("button", { name: "Pause", exact: true });
   await expect(pauseBtn).toBeVisible({ timeout: 12000 });
@@ -106,22 +106,44 @@ test("restores every original achievement image", async ({ page }) => {
   await expect(viewer).toBeHidden();
 });
 
-test("shows a still of the particles even when WebGL is unavailable", async ({ page }) => {
-  await page.addInitScript(() => {
-    const getContext = HTMLCanvasElement.prototype.getContext;
-    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-      value(this: HTMLCanvasElement, ...args: unknown[]) {
-        return args[0] === "webgl2" ? null : Reflect.apply(getContext, this, args);
-      },
-    });
+for (const webgl of [true, false]) {
+  test(`particles scatter and return without a photo layer (WebGL ${webgl ? "on" : "off"})`, async ({
+    page,
+  }) => {
+    if (!webgl)
+      await page.addInitScript(() => {
+        const getContext = HTMLCanvasElement.prototype.getContext;
+        Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+          value(this: HTMLCanvasElement, ...args: unknown[]) {
+            return args[0] === "webgl2" ? null : Reflect.apply(getContext, this, args);
+          },
+        });
+      });
+    const requests: string[] = [];
+    page.on("request", (request) => requests.push(new URL(request.url()).pathname));
+    await page.goto("/");
+    const portrait = page.getByRole("img", { name: "Mikul Jain wearing sunglasses" });
+    await expect(portrait).toHaveAttribute("data-painted", "rest");
+    await expect(portrait.locator("img")).toHaveCount(0);
+    const canvas = portrait.locator("canvas");
+    const rest = await canvas.screenshot();
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.48, box.y + box.height * 0.38);
+    await expect(portrait).toHaveAttribute("data-painted", "moving");
+    expect((await canvas.screenshot()).equals(rest)).toBe(false);
+    await expect(portrait).toHaveAttribute("data-painted", "rest");
+    expect((await canvas.screenshot()).equals(rest)).toBe(true);
+    await page.locator("#about").scrollIntoViewIfNeeded();
+    await expect(page.locator("#about [data-painted] canvas")).toBeVisible();
+    expect(requests).toContain("/particles/hero.bin");
+    expect(requests).toContain("/particles/about.bin");
+    expect(
+      requests.filter((path) =>
+        /\/(mikul-jain|particles-portrait|particles-pool)\.jpg$/.test(path),
+      ),
+    ).toEqual([]);
   });
-  await page.goto("/");
-  const portrait = page.getByAltText("Mikul Jain wearing sunglasses");
-  await expect(portrait).toHaveAttribute("src", "/particles-portrait.jpg");
-  await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveCSS("opacity", "1");
-  await expect(page.getByRole("link", { name: "Explore my work" })).toBeEnabled();
-});
+}
 
 test("contact preserves the draft when direct delivery isn't configured", async ({ page }) => {
   await page.route("**/api/contact", (route) =>

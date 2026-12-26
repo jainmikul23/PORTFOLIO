@@ -8,7 +8,6 @@
   user-select: none;
 }
 
-.photo .fallback,
 .photo canvas {
   display: block;
   position: absolute;
@@ -18,24 +17,7 @@
   pointer-events: none;
 }
 
-.photo .fallback {
-  object-fit: cover;
-}
-
-.photo canvas,
-.photo[data-painted] .fallback {
-  opacity: 0;
-}
-
-.photo[data-painted] canvas {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .photo .fallback,
-  .photo canvas {
-    transition: opacity 220ms ease-out;
-  }
   .photo[data-painted] {
     cursor: crosshair;
   }
