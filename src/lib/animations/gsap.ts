@@ -22,7 +22,7 @@ export function entryRange(trigger: Element, end = 70): ScrollTrigger.Vars {
     trigger,
     start: "clamp(top bottom)",
     end: `clamp(top ${end}%)`,
-    scrub: 0.22,
+    scrub: 0.16,
   };
 }
 

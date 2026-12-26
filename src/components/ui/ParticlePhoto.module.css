@@ -18,7 +18,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .photo[data-painted] canvas {
+    animation: develop 0.36s cubic-bezier(0.2, 0.75, 0.3, 1) backwards;
+  }
   .photo[data-painted] {
     cursor: crosshair;
+  }
+}
+
+@keyframes develop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
   }
 }

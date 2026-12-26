@@ -3,7 +3,7 @@ import { gsap, ScrollTrigger, initGSAP } from "./gsap";
 import { prefersReducedMotion } from "./config";
 
 let lenisInstance: Lenis | null = null;
-let tickerHandler: ((time: number) => void) | null = null;
+let tickerHandler: ((time: number, deltaMs: number) => void) | null = null;
 let clickHandler: ((e: MouseEvent) => void) | null = null;
 
 export function initSmoothScroll(): Lenis | null {
@@ -14,21 +14,35 @@ export function initSmoothScroll(): Lenis | null {
 
   initGSAP();
 
-  const lenis = new Lenis({
-    // Frame-rate independent damping for wheel/trackpad input. Touch keeps OS inertia.
-    lerp: 0.092,
+  const lenis: Lenis = new Lenis({
     smoothWheel: true,
     syncTouch: false,
     stopInertiaOnNavigate: true,
+    virtualScroll(input) {
+      if (input.event.type !== "wheel" || input.event.ctrlKey || !input.deltaY) return true;
+      const queued = lenis.targetScroll - lenis.animatedScroll;
+      // A reversal should take effect on the next frame, even mid-glide.
+      if (queued * input.deltaY < 0) input.deltaY -= queued;
+      // Follow precise trackpad input closely and ease larger wheel steps over
+      // more frames. Lenis applies this damping using elapsed time.
+      const distance = Math.abs(queued + input.deltaY);
+      lenis.options.lerp = 0.105 + 0.12 / (1 + distance / 48);
+      return true;
+    },
   });
 
   lenisInstance = lenis;
 
-  // Synchronize Lenis scroll with GSAP ScrollTrigger
-  lenis.on("scroll", ScrollTrigger.update);
+  // ScrollTrigger already handles native touch, keyboard and scrollbar events.
+  lenis.on("scroll", ({ isScrolling }) => {
+    if (isScrolling === "smooth") ScrollTrigger.update();
+  });
 
-  const tickerCallback = (time: number) => {
-    lenis.raf(time * 1000);
+  // Bound catch-up after a long frame without limiting high-refresh displays.
+  let elapsedMs = 0;
+  const tickerCallback = (_time: number, deltaMs: number) => {
+    elapsedMs += Math.min(deltaMs, 50);
+    lenis.raf(elapsedMs);
   };
 
   tickerHandler = tickerCallback;
@@ -48,8 +62,9 @@ export function initSmoothScroll(): Lenis | null {
         e.preventDefault();
         const screens = Math.abs(element.getBoundingClientRect().top) / window.innerHeight;
         lenis.scrollTo(element, {
-          duration: Math.min(1.65, 0.62 + 0.27 * Math.sqrt(screens)),
-          easing: (t) => t * t * (3 - 2 * t),
+          duration: Math.min(1.65, 0.44 + 0.34 * Math.sqrt(screens)),
+          // Peak early, then reach the anchor with zero speed and acceleration.
+          easing: (t) => t * t * (6 + t * (3 * t - 8)),
           onComplete: () => {
             if (!element.hasAttribute("tabindex")) element.tabIndex = -1;
             element.focus({ preventScroll: true });

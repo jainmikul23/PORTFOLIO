@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { gsap, initGSAP, entryRange } from "@/lib/animations/gsap";
+import monogram from "@/content/monogram.json";
 import { profile } from "@/content/profile";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/BrandIcons";
 import { ProjectPreview } from "@/components/ui/ProjectPreview";
@@ -52,8 +53,8 @@ function Monogram() {
   return (
     <a href="#hero" className={styles.monogram} aria-label="Mikul Jain home">
       <svg viewBox="0 0 60 34" width="60" height="34" aria-hidden="true" fill="currentColor">
-        <path d="M0 32 7 2h9l4 14L30 2h10l-7 30h-9l4-17-10 13h-2l-4-13-4 17Z" />
-        <path d="M44 2h15l-4.4 19C52.8 29 49 32 41 32h-5.5l1.8-7.6h3.3c3 0 4.4-1.1 5-4L48 9.5h-5.7Z" />
+        <path d={monogram[0]} />
+        <path d={monogram[1]} />
       </svg>
     </a>
   );
@@ -137,10 +138,12 @@ function Hero() {
         <Location />
         <h1>
           <span className={styles.name}>
-            Mikul Jain
+            <span>Mikul</span> <span>Jain</span>
             <i aria-hidden="true" />
           </span>
-          <span className={styles.role}>Full stack developer</span>
+          <span className={styles.role}>
+            <span>Full stack developer</span>
+          </span>
         </h1>
         <p className={styles.intro}>
           I’m a computer science student building developer tools and web apps for rural healthcare.
@@ -329,32 +332,40 @@ function About() {
 function animateSections() {
   const elements = (selector: string) => gsap.utils.toArray<HTMLElement>(selector);
 
-  // The intro settles back slightly while the portrait breaks up beside it.
+  // The introduction recedes gently as the particles lift away.
   gsap.to(`.${styles.heroCopy}`, {
-    yPercent: 10,
-    scale: 0.93,
+    yPercent: 9,
+    scale: 0.94,
     ease: "none",
-    scrollTrigger: { trigger: "#hero", start: 0, end: "bottom 20%", scrub: 0.18 },
+    scrollTrigger: { trigger: "#hero", start: 0, end: "bottom 20%", scrub: 0.16 },
   });
 
   for (const title of elements("[data-scroll-title]")) {
     gsap.from(title.children, {
       yPercent: 115,
-      rotation: 4,
+      rotation: 2,
       stagger: 0.12,
       ease: "power2.out",
-      scrollTrigger: entryRange(title, 69),
+      scrollTrigger: entryRange(title, 64),
     });
   }
 
   // Move each preview as one flat surface and settle at its natural pixel size.
-  for (const frame of elements(`.${styles.visual}`)) {
+  for (const preview of elements(`.${styles.previewLink}`)) {
+    const frame = preview.querySelector(`.${styles.visual}`);
+    const caption = preview.querySelector(`.${styles.caption}`);
+    gsap.from(caption, {
+      y: 18,
+      opacity: 0.15,
+      ease: "power2.out",
+      scrollTrigger: entryRange(preview, 70),
+    });
     gsap.from(frame, {
-      scale: 0.92,
-      yPercent: 9,
-      opacity: 0.38,
+      scale: 0.91,
+      yPercent: 7,
+      opacity: 0.5,
       ease: "power1.out",
-      scrollTrigger: entryRange(frame.parentElement!, 48),
+      scrollTrigger: entryRange(preview, 48),
     });
   }
 
@@ -362,23 +373,20 @@ function animateSections() {
   for (const block of elements(`.${styles.projectInfo}, [data-scroll-copy], [data-scroll-row]`)) {
     const lines = block.querySelectorAll(":scope > :not(h2)");
     gsap.from(lines, {
-      y: 38,
+      y: 30,
       opacity: 0.12,
       stagger: 0.09,
       ease: "power2.out",
-      scrollTrigger: entryRange(block, 67),
+      scrollTrigger: entryRange(block, 60),
     });
   }
   for (const photo of elements("[data-scroll-photo]")) {
-    gsap.fromTo(
-      photo,
-      { clipPath: "inset(14% 12%)" },
-      {
-        clipPath: "inset(0% 0%)",
-        ease: "power1.out",
-        scrollTrigger: entryRange(photo, 56),
-      },
-    );
+    gsap.from(photo, {
+      scale: 0.94,
+      opacity: 0.3,
+      ease: "power1.out",
+      scrollTrigger: entryRange(photo, 55),
+    });
     gsap.fromTo(
       photo.children,
       { scale: 1.15, yPercent: -6 },
@@ -386,7 +394,7 @@ function animateSections() {
         scale: 1.15,
         yPercent: 6,
         ease: "none",
-        scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: 0.25 },
+        scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: 0.16 },
       },
     );
   }
